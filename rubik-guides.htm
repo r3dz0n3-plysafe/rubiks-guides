@@ -1,0 +1,3049 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Panduan Rubik 3x3: Full Solve 8 Langkah</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET (ZERO EXTERNAL CDN / ZERO WEBGL / MOBILE-FIRST)
+       ========================================================================= */
+    :root {
+      --bg-base: #0b1120;
+      --bg-elev: #0f172a;
+      --bg-card: #111827;
+      --bg-card-2: #1e293b;
+      --border: #24324a;
+      --border-strong: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #facc15;
+      --accent-2: #f59e0b;
+      --accent-soft: rgba(250, 204, 21, 0.14);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+      --emerald: #22c55e;
+      --emerald-soft: rgba(34, 197, 94, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --orange-soft: rgba(249, 115, 22, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg-base);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    button:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+
+    /* =========================================================================
+       2. TOAST NOTIFICATION (PENGGANTI alert())
+       ========================================================================= */
+    .toast {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    .toast-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--accent), #f97316);
+      color: #0b1120;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       3. COMPACT HEADER (48px)
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 48px;
+      flex: 0 0 48px;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-bar-inner {
+      max-width: 1320px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #f97316);
+      color: #0b1120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.25);
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-title span {
+      color: var(--accent);
+    }
+    .brand-tag {
+      display: none;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .progress-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .progress-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .top-btn:hover { background: var(--bg-card-2); border-color: #475569; }
+    .top-btn:active { transform: scale(0.95); }
+    .top-btn.accent {
+      background: var(--accent-soft);
+      border-color: rgba(250, 204, 21, 0.45);
+      color: #fde047;
+    }
+
+    /* =========================================================================
+       4. WORKSPACE LAYOUT (MOBILE COMPACT / DESKTOP 2-COL >= 920px)
+       ========================================================================= */
+    .workspace {
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- Simulator Column --- */
+    .sim-col {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sim-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(230px, 34dvh, 260px);
+      background: radial-gradient(circle at 50% 44%, #1e293b 0%, #0f172a 60%, #090e1a 100%);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    /* STRICT: touch-action: none HANYA pada <canvas> */
+    #rubik-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #rubik-canvas:active { cursor: grabbing; }
+
+    /* Floating overlays on canvas */
+    .overlay-tl {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      max-width: calc(100% - 114px);
+    }
+    .target-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 17, 32, 0.86);
+      border: 1px solid #334155;
+      color: #fde047;
+      font-size: 10.5px;
+      font-weight: 800;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .target-status-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .target-status-badge.stage1 { color: #7dd3fc; }
+    .target-status-badge.stage1 .dot { background: var(--sky); }
+    .target-status-badge.final {
+      background: rgba(6, 78, 59, 0.88);
+      border-color: rgba(34, 197, 94, 0.65);
+      color: #86efac;
+    }
+    .target-status-badge.final .dot { background: var(--emerald); }
+
+    .move-counter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .solved-chip {
+      display: none;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald);
+      color: #052e16;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.45);
+    }
+    .solved-chip.show { display: inline-flex; }
+
+    .reset-pov-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid #334155;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+    .reset-pov-btn:hover { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+    .reset-pov-btn:active { transform: scale(0.94); }
+
+    .overlay-bottom {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 6px;
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .move-bar-overlay {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .move-desc {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 17, 32, 0.84);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 78%;
+    }
+    .move-tag {
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid #334155;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .move-tag.undo {
+      color: var(--sky);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .orient-label {
+      align-self: center;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .orient-label b.y { color: var(--accent); }
+    .orient-label b.g { color: #4ade80; }
+    .orient-label b.o { color: #fb923c; }
+
+    /* Single-Row Animation Control Bar (Ulangi | Step -1 | Animasikan | Step +1 | Speed) */
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 7px 8px;
+      background: var(--bg-elev);
+      overflow-x: auto;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .btn-ctrl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 36px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .btn-ctrl:hover:not(:disabled) { background: #293850; border-color: #475569; }
+    .btn-ctrl:active:not(:disabled) { transform: scale(0.95); }
+    .btn-ctrl .mono-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .btn-ctrl.step-back .mono-tag { color: var(--sky); }
+    .btn-ctrl.step-fwd .mono-tag { color: var(--accent); }
+
+    .btn-play {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1120;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 3px 12px rgba(250, 204, 21, 0.24);
+      transition: filter 0.15s, transform 0.1s;
+    }
+    .btn-play:hover { filter: brightness(1.07); }
+    .btn-play:active { transform: scale(0.95); }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 9px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .speed-btn {
+      min-height: 30px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .speed-btn.active {
+      background: var(--bg-card-2);
+      color: var(--accent);
+    }
+
+    @media (max-width: 420px) {
+      .btn-ctrl .lbl-hide-xs { display: none; }
+      .btn-ctrl { padding: 6px 7px; }
+      .btn-play { padding: 6px 9px; font-size: 11px; }
+      .speed-btn { padding: 4px 5px; font-size: 10px; }
+    }
+
+    /* --- Guide Column --- */
+    .guide-col {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 8px 10px 12px;
+      gap: 7px;
+    }
+
+    /* Horizontal Swipeable Step Pills (1-8) */
+    .step-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      touch-action: pan-x;
+      scroll-snap-type: x proximity;
+      padding-bottom: 2px;
+    }
+    .step-pill {
+      scroll-snap-align: center;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .step-pill:active { transform: scale(0.95); }
+    .step-pill.done {
+      background: var(--emerald-soft);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .step-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: #fde047;
+      color: #0b1120;
+      font-weight: 800;
+    }
+
+    /* Sub-case Tabs */
+    .subcase-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      touch-action: pan-x;
+    }
+    .subcase-tab {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .subcase-tab:hover { border-color: #475569; color: var(--text-main); }
+    .subcase-tab:active { transform: scale(0.95); }
+    .subcase-tab.active {
+      background: var(--sky-soft);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+
+    /* Active Guide Card */
+    .guide-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex: 1 1 auto;
+    }
+    .guide-card-body {
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1 1 auto;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--sky-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .stage-pill.stage2 {
+      background: var(--accent-soft);
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.38);
+    }
+    .stage-pill.final {
+      background: var(--emerald-soft);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .move-progress {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .case-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #ffffff;
+    }
+    .case-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+
+    /* Dynamic 2D Diagrams: Awal -> Hasil */
+    .diagrams-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .diagram-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .diagram-caption {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .diagram-caption.result { color: #4ade80; }
+    .diagram-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--accent);
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .diagram-arrow small {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .mini-2d {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #24324a;
+    }
+    .m2-lbl {
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      line-height: 1;
+    }
+    .m2-lbl.front { color: var(--accent); }
+    .m2-lbl.top { color: var(--sky); }
+    .m2-row { display: flex; align-items: center; gap: 2px; }
+    .m2-cells { display: flex; gap: 2px; }
+    .m2-cell {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      border: 1px solid #0b1120;
+    }
+    .m2-sh {
+      width: 15px;
+      height: 5px;
+      border-radius: 2px;
+      border: 1px solid #0b1120;
+    }
+    .m2-sv {
+      width: 5px;
+      height: 15px;
+      border-radius: 2px;
+      border: 1px solid #0b1120;
+    }
+
+    /* Formula Chips Box */
+    .formula-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .formula-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.15s, color 0.15s;
+    }
+    .copy-btn:hover { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+
+    .tokens-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .token-chip {
+      padding: 5px 8.5px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      transition: transform 0.12s, background 0.12s, border-color 0.12s;
+    }
+    .token-chip:hover { border-color: #64748b; }
+    .token-chip:active { transform: scale(0.93); }
+    .token-chip.done {
+      background: var(--emerald-soft);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .token-chip.last-done {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: #4ade80;
+      color: #dcfce7;
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.3);
+    }
+    .token-chip.next {
+      background: var(--accent-soft);
+      border-color: rgba(250, 204, 21, 0.7);
+      color: #fde047;
+    }
+    .token-chip.active {
+      background: linear-gradient(135deg, var(--accent), #f97316);
+      border-color: #fef08a;
+      color: #0b1120;
+      transform: scale(1.1);
+      box-shadow: 0 3px 12px rgba(250, 204, 21, 0.35);
+    }
+    .token-chip.undoing {
+      background: linear-gradient(135deg, var(--sky), #0284c7);
+      border-color: #bae6fd;
+      color: #0b1120;
+      transform: scale(1.1);
+      box-shadow: 0 3px 12px rgba(56, 189, 248, 0.38);
+    }
+
+    .memorize-row {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #7dd3fc;
+      padding-top: 2px;
+    }
+    .memorize-row.show { display: block; }
+
+    /* Bottom Navigation inside Guide Card */
+    .card-nav {
+      padding: 9px 11px;
+      background: rgba(11, 17, 32, 0.88);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) { background: #293850; }
+    .nav-btn:active:not(:disabled) { transform: scale(0.95); }
+    .nav-btn.next {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: #fde047;
+      color: #0b1120;
+      font-weight: 800;
+    }
+    .done-btn {
+      flex: 1 1 auto;
+      max-width: 185px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      transition: all 0.15s;
+    }
+    .done-btn.is-done {
+      background: var(--emerald-soft);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
+    }
+    .done-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+    .done-btn.is-done .done-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+    }
+
+    /* Desktop Checklist inside Right Column */
+    .desk-checklist {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .desk-checklist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .desk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .desk-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .desk-item.done {
+      background: var(--emerald-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+    .desk-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+    }
+    .desk-chk {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .desk-item.done .desk-chk {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+    }
+    .desk-lbl {
+      flex: 1;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       5. DESKTOP DASHBOARD (>= 920px)
+       ========================================================================= */
+    @media (min-width: 920px) {
+      .brand-tag { display: inline-flex; }
+      .top-bar-inner { padding: 0 18px; }
+      .workspace {
+        display: grid;
+        grid-template-columns: 1.06fr 0.94fr;
+        gap: 16px;
+        padding: 14px 18px 18px;
+        min-height: calc(100dvh - 48px);
+        align-items: stretch;
+      }
+      .sim-col {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .sim-stage {
+        height: auto;
+        flex: 1 1 auto;
+        min-height: 360px;
+      }
+      .control-bar { padding: 10px 12px; gap: 8px; }
+      .btn-ctrl { padding: 7px 11px; font-size: 12px; }
+      .btn-play { padding: 7px 14px; font-size: 12px; }
+      .speed-btn { padding: 5px 8px; font-size: 11px; }
+      .guide-col { padding: 0; gap: 8px; }
+      .guide-card-body { padding: 14px 16px; gap: 11px; }
+      .m2-cell { width: 17px; height: 17px; }
+      .m2-sh { width: 17px; height: 6px; }
+      .m2-sv { width: 6px; height: 17px; }
+      .desk-checklist { display: flex; }
+    }
+
+    /* =========================================================================
+       6. MODALS / BOTTOM SHEETS (LEGENDA & DAFTAR 8 LANGKAH)
+       ========================================================================= */
+    .modal-root {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .modal-root.open { pointer-events: auto; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 16, 0.78);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .modal-root.open .modal-backdrop { opacity: 1; }
+    .modal-sheet {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-height: 84dvh;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55);
+    }
+    .modal-root.open .modal-sheet { transform: translateY(0); }
+
+    @media (min-width: 920px) {
+      .modal-root { align-items: center; padding: 20px; }
+      .modal-sheet {
+        max-width: 560px;
+        border: 1px solid var(--border-strong);
+        border-radius: 18px;
+        transform: translateY(14px) scale(0.97);
+        opacity: 0;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+      .modal-root.open .modal-sheet {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      .sheet-handle { display: none; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 9999px;
+      background: #334155;
+      margin: 9px auto 2px;
+    }
+    .sheet-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .sheet-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .sheet-body {
+      padding: 12px 14px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wca-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .wca-item { display: flex; align-items: center; gap: 6px; }
+    .wca-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+    }
+
+    .notation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (min-width: 520px) {
+      .notation-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .notation-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 9px 6px;
+      border-radius: 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .notation-btn:hover { border-color: var(--accent); background: var(--bg-card-2); }
+    .notation-btn .sym {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .notation-btn .lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    .stage-divider {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sky);
+      padding: 4px 2px 0;
+    }
+    .stage-divider.s2 { color: var(--accent); }
+
+    .modal-step-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+    }
+    .modal-step-row.active {
+      background: var(--accent-soft);
+      border-color: rgba(250, 204, 21, 0.5);
+    }
+    .modal-chk {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1.5px solid #475569;
+      background: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: transparent;
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .modal-chk.done {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+    }
+    .modal-step-text {
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+    }
+    .modal-step-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modal-step-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modal-go-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+    .modal-go-btn:hover { background: var(--accent); color: #0b1120; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOAST NOTIFIKASI ==================== -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <div class="toast-inner">
+      <span>✓</span>
+      <span id="toast-msg">Rumus disalin!</span>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER RINGKAS (48px) ==================== -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="2" y="2" width="5.5" height="5.5" rx="1"/>
+            <rect x="9.25" y="2" width="5.5" height="5.5" rx="1"/>
+            <rect x="16.5" y="2" width="5.5" height="5.5" rx="1"/>
+            <rect x="2" y="9.25" width="5.5" height="5.5" rx="1"/>
+            <rect x="9.25" y="9.25" width="5.5" height="5.5" rx="1"/>
+            <rect x="16.5" y="9.25" width="5.5" height="5.5" rx="1"/>
+            <rect x="2" y="16.5" width="5.5" height="5.5" rx="1"/>
+            <rect x="9.25" y="16.5" width="5.5" height="5.5" rx="1"/>
+            <rect x="16.5" y="16.5" width="5.5" height="5.5" rx="1"/>
+          </svg>
+        </div>
+        <h1 class="brand-title">Rubik 3×3</h1>
+        <span class="brand-tag">POV Kuning di Atas • Tanpa F / D / y / M</span>
+        <button type="button" class="progress-badge" onclick="openModal('steps-modal')" title="Lihat progres 8 langkah">
+          <span class="dot"></span>
+          <span id="header-progress">0/8</span>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="top-btn" onclick="openModal('legend-modal')">Legenda</button>
+        <button type="button" class="top-btn accent" onclick="openModal('steps-modal')">8 Langkah</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="workspace">
+
+    <!-- KOLOM KIRI / ATAS: SIMULATOR 3D + BAR KONTROL 1 BARIS -->
+    <section class="sim-col">
+      <div id="sim-stage" class="sim-stage">
+        <canvas id="rubik-canvas" aria-label="Simulator 3D Rubik 3x3 Interaktif"></canvas>
+
+        <!-- Status Target & Penghitung Gerakan -->
+        <div class="overlay-tl">
+          <div id="target-status-badge" class="target-status-badge stage1">
+            <span class="dot"></span>
+            <span id="target-status-text">Target: Cross Putih Bawah</span>
+          </div>
+          <div id="move-counter-badge" class="move-counter-badge">Gerakan: 0 / 0</div>
+          <div id="solved-chip" class="solved-chip">100% FULL SOLVED!</div>
+        </div>
+
+        <!-- Tombol Reset POV (Smooth Lerp) -->
+        <button type="button" class="reset-pov-btn" onclick="resetCameraView()" title="Reset sudut pandang ke posisi default">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+          </svg>
+          <span>Reset POV</span>
+        </button>
+
+        <!-- Info Gerakan & Orientasi POV -->
+        <div class="overlay-bottom">
+          <div class="move-bar-overlay">
+            <span id="move-desc" class="move-desc">Geser kubus untuk putar POV • Pinch/scroll zoom</span>
+            <span id="move-tag" class="move-tag">SIAP</span>
+          </div>
+          <div class="orient-label">
+            ATAS: <b class="y">KUNING</b> | DEPAN: <b class="g">HIJAU</b> | KANAN: <b class="o">ORANYE</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Kontrol 1 Baris: Ulangi | Step -1 | Animasikan | Step +1 | 0.5x 1x 1.5x -->
+      <div class="control-bar no-scrollbar">
+        <div class="ctrl-group">
+          <button type="button" id="btn-reset" class="btn-ctrl" onclick="resetCurrentCase()" title="Ulangi dari langkah 0">
+            <span>↺</span>
+            <span class="lbl-hide-xs">Ulangi</span>
+          </button>
+
+          <button type="button" id="btn-step-back" class="btn-ctrl step-back" onclick="stepBackward()" title="Mundur 1 langkah (Step -1)">
+            <span class="lbl-hide-xs">Step</span>
+            <span class="mono-tag">-1</span>
+          </button>
+
+          <button type="button" id="btn-play" class="btn-play" onclick="togglePlayPause()" title="Animasikan otomatis / Jeda">
+            <span id="play-icon">▶</span>
+            <span id="play-label">Animasikan</span>
+          </button>
+
+          <button type="button" id="btn-step-fwd" class="btn-ctrl step-fwd" onclick="stepForward()" title="Maju 1 langkah (Step +1)">
+            <span class="lbl-hide-xs">Step</span>
+            <span class="mono-tag">+1</span>
+          </button>
+        </div>
+
+        <div class="speed-group" role="group" aria-label="Kecepatan Animasi">
+          <button type="button" class="speed-btn" data-speed="0.5" onclick="setSpeed(0.5)">0.5x</button>
+          <button type="button" class="speed-btn active" data-speed="1" onclick="setSpeed(1)">1x</button>
+          <button type="button" class="speed-btn" data-speed="1.5" onclick="setSpeed(1.5)">1.5x</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KOLOM KANAN / BAWAH: PILL LANGKAH 1-8 + SUB-KASUS + 1 KARTU AKTIF -->
+    <section class="guide-col">
+      <!-- Pill Horizontal Langkah 1 s.d. 8 -->
+      <div id="step-pills" class="step-pills no-scrollbar"></div>
+
+      <!-- Tab Sub-Kasus -->
+      <div id="subcase-tabs" class="subcase-tabs no-scrollbar"></div>
+
+      <!-- Kartu Panduan Aktif -->
+      <article class="guide-card">
+        <div class="guide-card-body">
+          <div class="card-header-row">
+            <span id="card-stage-pill" class="stage-pill">Tahap 1 • Layer Putih &amp; Tengah</span>
+            <span id="card-move-progress" class="move-progress">0/0 Gerak</span>
+          </div>
+
+          <h2 id="card-title" class="case-title">Memuat...</h2>
+
+          <!-- Diagram 2D Dinamis: Awal -> Hasil -->
+          <div id="diagrams-panel" class="diagrams-panel"></div>
+
+          <p id="card-desc" class="case-desc"></p>
+
+          <!-- Chip Notasi Rumus Interaktif + Salin Rumus -->
+          <div class="formula-box">
+            <div class="formula-head">
+              <span class="formula-title">Rumus Aktif (Ketuk Token untuk Lompat)</span>
+              <button type="button" class="copy-btn" onclick="copyCurrentFormula()">Salin Rumus</button>
+            </div>
+            <div id="tokens-wrap" class="tokens-wrap"></div>
+            <div id="memorize-row" class="memorize-row"></div>
+          </div>
+
+          <!-- Ringkasan Checklist 8 Langkah (Desktop >= 920px) -->
+          <div class="desk-checklist">
+            <div class="desk-checklist-head">
+              <span>Checklist 8 Langkah</span>
+              <span id="desk-progress-label" style="color:#4ade80;">0 / 8 Selesai</span>
+            </div>
+            <div id="desk-grid" class="desk-grid"></div>
+          </div>
+        </div>
+
+        <!-- Navigasi Bawah Kartu -->
+        <div class="card-nav">
+          <button type="button" id="btn-prev" class="nav-btn" onclick="prevStep()">← Prev</button>
+          <button type="button" id="btn-done" class="done-btn" onclick="toggleCurrentStepDone()">
+            <span id="done-check" class="done-check"></span>
+            <span id="done-text">Tandai Selesai</span>
+          </button>
+          <button type="button" id="btn-next" class="nav-btn next" onclick="nextStep()">Next →</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: LEGENDA NOTASI ==================== -->
+  <div id="legend-modal" class="modal-root" aria-hidden="true">
+    <div class="modal-backdrop" onclick="closeModal('legend-modal')"></div>
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <h3 class="sheet-title">Legenda Notasi (Tanpa F, D, y, M)</h3>
+          <p class="sheet-sub">Ketuk notasi di bawah untuk mencoba 1 gerakannya langsung pada kubus 3D.</p>
+        </div>
+        <button type="button" class="close-btn" onclick="closeModal('legend-modal')" aria-label="Tutup">×</button>
+      </div>
+      <div class="sheet-body thin-scroll">
+        <div class="wca-grid">
+          <div class="wca-item"><span class="wca-swatch" style="background:#facc15"></span>Atas (U): Kuning</div>
+          <div class="wca-item"><span class="wca-swatch" style="background:#f8fafc"></span>Bawah (D): Putih</div>
+          <div class="wca-item"><span class="wca-swatch" style="background:#22c55e"></span>Depan (F): Hijau</div>
+          <div class="wca-item"><span class="wca-swatch" style="background:#3b82f6"></span>Blkg (B): Biru</div>
+          <div class="wca-item"><span class="wca-swatch" style="background:#f97316"></span>Kanan (R): Oranye</div>
+          <div class="wca-item"><span class="wca-swatch" style="background:#ef4444"></span>Kiri (L): Merah</div>
+        </div>
+        <div id="notation-grid" class="notation-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DAFTAR 8 LANGKAH ==================== -->
+  <div id="steps-modal" class="modal-root" aria-hidden="true">
+    <div class="modal-backdrop" onclick="closeModal('steps-modal')"></div>
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <h3 class="sheet-title">Daftar 8 Langkah Full Solve</h3>
+          <p id="modal-progress-sub" class="sheet-sub">0 / 8 Langkah Selesai</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="top-btn" onclick="resetProgress()">Reset</button>
+          <button type="button" class="close-btn" onclick="closeModal('steps-modal')" aria-label="Tutup">×</button>
+        </div>
+      </div>
+      <div id="modal-steps-list" class="sheet-body thin-scroll"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. KONSTANTA WARNA WCA (POV KUNING DI ATAS) & SPESIFIKASI NOTASI
+      // =======================================================================
+      const COLORS = {
+        U: '#facc15', // +y: Kuning
+        D: '#f8fafc', // -y: Putih
+        F: '#22c55e', // +z: Hijau
+        B: '#3b82f6', // -z: Biru
+        R: '#f97316', // +x: Oranye
+        L: '#ef4444', // -x: Merah
+        plastic: '#111827'
+      };
+
+      // Semua notasi sah (TANPA F, TANPA D, TANPA y, TANPA M)
+      const MOVE_SPECS = {
+        "R":  { axis: 'x', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.x === 1 },
+        "R'": { axis: 'x', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.x === 1 },
+        "R2": { axis: 'x', rad: -Math.PI,     turns: 2, dir: -1, filter: c => c.x === 1 },
+        "L":  { axis: 'x', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.x === -1 },
+        "L'": { axis: 'x', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.x === -1 },
+        "L2": { axis: 'x', rad:  Math.PI,     turns: 2, dir:  1, filter: c => c.x === -1 },
+        "U":  { axis: 'y', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.y === 1 },
+        "U'": { axis: 'y', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.y === 1 },
+        "U2": { axis: 'y', rad: -Math.PI,     turns: 2, dir: -1, filter: c => c.y === 1 },
+        "r":  { axis: 'x', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.x >= 0, wide: true },
+        "r'": { axis: 'x', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.x >= 0, wide: true }
+      };
+
+      const NOTATION_ITEMS = [
+        { move: "R",  desc: "Kanan ↑" },
+        { move: "R'", desc: "Kanan ↓" },
+        { move: "R2", desc: "Kanan 180°" },
+        { move: "L",  desc: "Kiri ↓" },
+        { move: "L'", desc: "Kiri ↑" },
+        { move: "L2", desc: "Kiri 180°" },
+        { move: "U",  desc: "Atas ←" },
+        { move: "U'", desc: "Atas →" },
+        { move: "U2", desc: "Atas 180°" },
+        { move: "r",  desc: "2 Kanan ↑ (L4)" },
+        { move: "r'", desc: "2 Kanan ↓ (L4)" }
+      ];
+
+      const MOVE_DESC = {
+        "R":  "R — Putar layer KANAN ke atas",
+        "R'": "R' — Putar layer KANAN ke bawah",
+        "R2": "R2 — Putar layer KANAN 180°",
+        "L":  "L — Putar layer KIRI ke bawah",
+        "L'": "L' — Putar layer KIRI ke atas",
+        "L2": "L2 — Putar layer KIRI 180°",
+        "U":  "U — Putar layer ATAS (Kuning) ke kiri",
+        "U'": "U' — Putar layer ATAS (Kuning) ke kanan",
+        "U2": "U2 — Putar layer ATAS 180°",
+        "r":  "r — Putar 2 layer KANAN + TENGAH ke atas",
+        "r'": "r' — Putar 2 layer KANAN + TENGAH ke bawah"
+      };
+
+      function inverseMove(m) {
+        if (m.endsWith('2')) return m;
+        if (m.endsWith("'")) return m.slice(0, -1);
+        return m + "'";
+      }
+
+      function inverseSeq(moves) {
+        const res = [];
+        for (let i = moves.length - 1; i >= 0; i--) {
+          res.push(inverseMove(moves[i]));
+        }
+        return res;
+      }
+
+      // =======================================================================
+      // 2. ENGINE MATEMATIS TUNGGAL CubeModel (27 CUBIES)
+      // =======================================================================
+      class CubeModel {
+        constructor() {
+          this.cubies = [];
+          this.resetSolved();
+        }
+
+        resetSolved() {
+          this.cubies = [];
+          for (let x = -1; x <= 1; x++) {
+            for (let y = -1; y <= 1; y++) {
+              for (let z = -1; z <= 1; z++) {
+                this.cubies.push({
+                  x, y, z,
+                  stickers: {
+                    U: y === 1  ? COLORS.U : null,
+                    D: y === -1 ? COLORS.D : null,
+                    F: z === 1  ? COLORS.F : null,
+                    B: z === -1 ? COLORS.B : null,
+                    R: x === 1  ? COLORS.R : null,
+                    L: x === -1 ? COLORS.L : null
+                  }
+                });
+              }
+            }
+          }
+          return this;
+        }
+
+        clone() {
+          const copy = new CubeModel();
+          copy.cubies = this.cubies.map(c => ({
+            x: c.x, y: c.y, z: c.z,
+            stickers: { ...c.stickers }
+          }));
+          return copy;
+        }
+
+        /**
+         * Rotasi 90° diskret presisi (right-handed):
+         * - axis 'x', dir -1 (R / r / L'): (x,y,z) -> (x, z, -y)
+         *   newF=oldD, newU=oldF, newB=oldU, newD=oldB
+         * - axis 'x', dir +1 (R' / r' / L): (x,y,z) -> (x, -z, y)
+         *   newU=oldB, newF=oldU, newD=oldF, newB=oldD
+         * - axis 'y', dir -1 (U): (x,y,z) -> (-z, y, x)
+         *   newL=oldF, newB=oldL, newR=oldB, newF=oldR
+         * - axis 'y', dir +1 (U'): (x,y,z) -> (z, y, -x)
+         *   newF=oldL, newR=oldF, newB=oldR, newL=oldB
+         */
+        rotateQuarter(c, axis, dir) {
+          const { x, y, z } = c;
+          const old = { ...c.stickers };
+          if (axis === 'x') {
+            if (dir === -1) {
+              c.y = z;
+              c.z = -y;
+              c.stickers.F = old.D;
+              c.stickers.U = old.F;
+              c.stickers.B = old.U;
+              c.stickers.D = old.B;
+            } else {
+              c.y = -z;
+              c.z = y;
+              c.stickers.U = old.B;
+              c.stickers.F = old.U;
+              c.stickers.D = old.F;
+              c.stickers.B = old.D;
+            }
+          } else if (axis === 'y') {
+            if (dir === -1) {
+              c.x = -z;
+              c.z = x;
+              c.stickers.L = old.F;
+              c.stickers.B = old.L;
+              c.stickers.R = old.B;
+              c.stickers.F = old.R;
+            } else {
+              c.x = z;
+              c.z = -x;
+              c.stickers.F = old.L;
+              c.stickers.R = old.F;
+              c.stickers.B = old.R;
+              c.stickers.L = old.B;
+            }
+          }
+        }
+
+        applyMove(move) {
+          const spec = MOVE_SPECS[move];
+          if (!spec) return this;
+          const affected = this.cubies.filter(spec.filter);
+          for (let t = 0; t < spec.turns; t++) {
+            for (let i = 0; i < affected.length; i++) {
+              this.rotateQuarter(affected[i], spec.axis, spec.dir);
+            }
+          }
+          return this;
+        }
+
+        applySeq(moves) {
+          for (let i = 0; i < moves.length; i++) {
+            this.applyMove(moves[i]);
+          }
+          return this;
+        }
+
+        getSticker(x, y, z, face) {
+          for (let i = 0; i < this.cubies.length; i++) {
+            const c = this.cubies[i];
+            if (c.x === x && c.y === y && c.z === z) {
+              return c.stickers[face] || COLORS.plastic;
+            }
+          }
+          return COLORS.plastic;
+        }
+
+        countTopYellow() {
+          let n = 0;
+          for (let x = -1; x <= 1; x++) {
+            for (let z = -1; z <= 1; z++) {
+              if (this.getSticker(x, 1, z, 'U') === COLORS.U) n++;
+            }
+          }
+          return n;
+        }
+
+        countTopYellowCorners() {
+          let n = 0;
+          const pts = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
+          for (let i = 0; i < pts.length; i++) {
+            if (this.getSticker(pts[i][0], 1, pts[i][1], 'U') === COLORS.U) n++;
+          }
+          return n;
+        }
+
+        isFullySolved() {
+          const checks = [
+            { f: 'U', fn: c => c.y === 1 },
+            { f: 'D', fn: c => c.y === -1 },
+            { f: 'F', fn: c => c.z === 1 },
+            { f: 'B', fn: c => c.z === -1 },
+            { f: 'R', fn: c => c.x === 1 },
+            { f: 'L', fn: c => c.x === -1 }
+          ];
+          for (let i = 0; i < checks.length; i++) {
+            const list = this.cubies.filter(checks[i].fn);
+            const ref = list[0].stickers[checks[i].f];
+            if (!ref) return false;
+            for (let j = 1; j < list.length; j++) {
+              if (list[j].stickers[checks[i].f] !== ref) return false;
+            }
+          }
+          return true;
+        }
+
+        equals(other) {
+          const faces = ['U', 'D', 'F', 'B', 'R', 'L'];
+          for (let x = -1; x <= 1; x++) {
+            for (let y = -1; y <= 1; y++) {
+              for (let z = -1; z <= 1; z++) {
+                for (let f = 0; f < faces.length; f++) {
+                  if (this.getSticker(x, y, z, faces[f]) !== other.getSticker(x, y, z, faces[f])) {
+                    return false;
+                  }
+                }
+              }
+            }
+          }
+          return true;
+        }
+      }
+
+      // =======================================================================
+      // 3. KONSTRUKSI BERANTAI STATE REALISTIS 8 LANGKAH (EXACT MATH CHAIN)
+      // =======================================================================
+      const SOLVED = new CubeModel();
+
+      // --- Langkah 8 (Hanya Langkah 8 yang berakhir 100% Full Solved!) ---
+      const ALG_8A = ["R","U'","R","U","R","U","R","U'","R'","U'","R2"]; // U-Perm CW
+      const ALG_8B = ["R2","U","R","U","R'","U'","R'","U'","R'","U","R'"]; // U-Perm CCW
+      const ALG_8C = [...ALG_8A, "U", ...ALG_8A, "U'"]; // 4 Edge tertukar murni R & U
+      const S8_TARGET = SOLVED.clone();
+
+      // --- Langkah 7 (Corner Atas / Lampu Sorot — Rumus Pendek 10+1) ---
+      const S7_TARGET = SOLVED.clone().applySeq(ALG_8A);
+      const ALG_7A = ["R'","U","L'","U2","R","U'","R'","U2","R","L","U'"];
+      const ALG_7B = ["L'","U","R'","U2","L","U'","L'","U2","L","R","U'"];
+      const S7A_START = S7_TARGET.clone().applySeq(inverseSeq(ALG_7A));
+      const S7B_START = S7_TARGET.clone().applySeq(inverseSeq(ALG_7B));
+
+      // --- Langkah 6 (Eksekusi Pola Ikan -> 100% Full Kuning Atas) ---
+      const S6_TARGET = S7A_START.clone();
+      const ALG_6A = ["R","U","R'","U","R","U2","R'"];
+      const ALG_6B = ["R","U","R'","U","R","U2","R'","U2","R","U","R'","U","R","U2","R'"];
+      const S6A_START = S6_TARGET.clone().applySeq(inverseSeq(ALG_6A));
+      const S6B_START = S6_TARGET.clone().applySeq(inverseSeq(ALG_6B));
+
+      // --- Langkah 5 (Cari Pola Ikan) ---
+      const ALG_5 = ["R","U","R'","U","R","U2","R'"];
+      const S5A_TARGET = S6A_START.clone().applySeq(["U'"]);
+      const S5A_START = S5A_TARGET.clone().applySeq(inverseSeq(ALG_5));
+      const S5B_TARGET = S6B_START.clone().applySeq(["U'"]);
+
+      // --- Langkah 4 (Cross Kuning di Atas — Rumus Exact OLL 28 tanpa F/D/y/M) ---
+      const ALG_4 = ["R","U","R'","U'","R'","r","U","R","U'","r'"];
+      const BASE_4 = S5A_START.clone(); // Cross '+' murni dengan 0 sudut kuning di atas
+      const S4C_START = BASE_4.clone().applySeq(inverseSeq(ALG_4)); // L-Kecil Kiri Belakang (UL & UB)
+      const S4B_TARGET = S4C_START.clone().applySeq(["U'"]);        // L-Kecil Kiri Depan
+      const S4A_TARGET = S4C_START.clone().applySeq(["U2"]);        // L-Kecil Kanan Depan
+      const S4A_START = S4A_TARGET.clone().applySeq(inverseSeq(ALG_4)); // 1 Titik Kuning murni
+
+      // --- Langkah 3 (Layer Tengah / F2L Edge — Pure R,U & L,U) ---
+      const BASE_3 = S4A_START.clone();
+      const ALG_3A = ["R2","U'","R","U","R","U","R","U'","R'","U'","R"];
+      const ALG_3B = ["L2","U","L'","U'","L'","U'","L'","U","L","U","L'"];
+
+      // --- Langkah 2 (Sudut Putih Layer 1) ---
+      const BASE_2 = BASE_3.clone().applySeq(inverseSeq(ALG_3A)).applySeq(inverseSeq(ALG_3B));
+      const ALG_2A = ["R","U","R'"];
+      const ALG_2B = ["L'","U'","L"];
+      const ALG_2C = ["R","U2","R'","U'","R","U","R'"];
+      const ALG_2D = ["U","R","U'","R'"];
+
+      // --- Langkah 1 (Cross Putih di Bawah) ---
+      const BASE_1 = BASE_2.clone().applySeq(inverseSeq(ALG_2A)).applySeq(inverseSeq(ALG_2B));
+      const ALG_1A = ["R2"];
+      const ALG_1B = ["L2"];
+      const ALG_1C = ["R","U2","R'","L2"];
+
+      function buildCase(cfg) {
+        const targetState = cfg.target.clone();
+        const alg = cfg.alg.slice();
+        const startState = targetState.clone().applySeq(inverseSeq(alg));
+        return {
+          ...cfg,
+          alg,
+          algStr: alg.join(' '),
+          startState,
+          targetState
+        };
+      }
+
+      const STEPS_DATA = [
+        {
+          step: 1, stage: 1, pill: "1. Cross Putih",
+          stageLabel: "Tahap 1 • Putih & Tengah",
+          title: "Cross Putih di Bawah (Tanpa F & D)",
+          targetBadge: "Target: Cross Putih Bawah — Belum Full Solved",
+          view2D: "front",
+          cases: [
+            buildCase({
+              key: "1A", tab: "1A Kanan (UR→DR)",
+              title: "1A — Turunkan Edge Putih Kanan (UR → DR)",
+              target: BASE_1, alg: ALG_1A,
+              desc: "Kelopak putih-oranye berada di atas kanan (UR) dengan oranye sejajar center kanan. Cukup putar R2 untuk menjatuhkannya ke Cross Putih bawah."
+            }),
+            buildCase({
+              key: "1B", tab: "1B Kiri (UL→DL)",
+              title: "1B — Turunkan Edge Putih Kiri (UL → DL)",
+              target: BASE_1, alg: ALG_1B,
+              desc: "Kelopak putih-merah berada di atas kiri (UL) dengan merah sejajar center kiri. Putar L2 untuk langsung membentuk Cross Putih bawah."
+            }),
+            buildCase({
+              key: "1C", tab: "1C Terjepit (FR→DL)",
+              title: "1C — Edge Terjepit Tengah (FR → DL) Tanpa Rusak DR",
+              target: BASE_1, alg: ALG_1C,
+              memorize: "R (angkat) → U2 (geser kiri) → R' (balikin DR) → L2 (turun)",
+              desc: "Edge putih-merah terjepit di slot tengah kanan (FR). Angkat dengan R, geser ke kiri dengan U2, kembalikan slot kanan (R'), lalu jatuhkan ke bawah (L2)."
+            })
+          ]
+        },
+        {
+          step: 2, stage: 1, pill: "2. Sudut L1",
+          stageLabel: "Tahap 1 • Putih & Tengah",
+          title: "Sudut Putih Layer 1",
+          targetBadge: "Target: Layer 1 Putih Rapi — Belum Full Solved",
+          view2D: "front",
+          cases: [
+            buildCase({
+              key: "2A", tab: "2A Putih Kanan",
+              title: "2A — Putih Menghadap Kanan (UFR)",
+              target: BASE_2, alg: ALG_2A,
+              desc: "Sudut putih-hijau-oranye di pojok atas kanan depan (UFR) dengan stiker putih menghadap KANAN. Jalankan rumus tangan kanan R U R'."
+            }),
+            buildCase({
+              key: "2B", tab: "2B Putih Kiri",
+              title: "2B — Putih Menghadap Kiri (UFL)",
+              target: BASE_2, alg: ALG_2B,
+              desc: "Sudut putih-hijau-merah di pojok atas kiri depan (UFL) dengan stiker putih menghadap KIRI. Jalankan rumus tangan kiri L' U' L."
+            }),
+            buildCase({
+              key: "2C", tab: "2C Putih Atas",
+              title: "2C — Putih Menghadap Atas (UFR)",
+              target: BASE_2, alg: ALG_2C,
+              memorize: "(R U2 R' U') → (R U R')",
+              desc: "Sudut putih di UFR dengan stiker putih menghadap langsung ke ATAS (kuning). Rebahkan lalu masukkan dengan R U2 R' U' R U R'."
+            }),
+            buildCase({
+              key: "2D", tab: "2D Putih Depan",
+              title: "2D — Putih Menghadap Depan (UFR)",
+              target: BASE_2, alg: ALG_2D,
+              desc: "Sudut putih di UFR dengan stiker putih menghadap DEPAN (hijau). Masukkan tanpa gerakan F menggunakan U R U' R'."
+            })
+          ]
+        },
+        {
+          step: 3, stage: 1, pill: "3. Tengah L2",
+          stageLabel: "Tahap 1 • Putih & Tengah",
+          title: "Layer Tengah (F2L Edge Murni R/L/U)",
+          targetBadge: "Target: Layer 1 & 2 Full — Belum Full Solved",
+          view2D: "front",
+          cases: [
+            buildCase({
+              key: "3A", tab: "3A Slot Kanan (FR)",
+              title: "3A — Masukkan Edge ke Slot Kanan Depan (FR)",
+              target: BASE_3, alg: ALG_3A,
+              memorize: "(R2 U') → (R U R U R) → (U' R' U' R)",
+              desc: "Edge hijau-oranye berada di layer atas dengan warna Hijau di atas. Rumus 11 gerakan murni R & U ini langsung memasukkannya ke slot kanan depan (FR) tanpa merusak Layer 1."
+            }),
+            buildCase({
+              key: "3B", tab: "3B Slot Kiri (FL)",
+              title: "3B — Masukkan Edge ke Slot Kiri Depan (FL)",
+              target: BASE_3, alg: ALG_3B,
+              memorize: "(L2 U) → (L' U' L' U' L') → (U L U L')",
+              desc: "Cerminan tangan kiri murni L & U untuk memasukkan edge hijau-merah ke slot kiri depan (FL) sambil menjaga seluruh Layer 1 Putih tetap utuh."
+            })
+          ]
+        },
+        {
+          step: 4, stage: 2, pill: "4. Cross U",
+          stageLabel: "Tahap 2 • Metode Ikan",
+          title: "Cross Kuning di Atas (Tanpa F)",
+          targetBadge: "Target: Cross Kuning (+) — Belum Full Solved",
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "4A", tab: "4A Titik → L-Kecil",
+              title: "4A — Pola Titik Murni (0 Edge Kuning) → L-Kecil",
+              target: S4A_TARGET, alg: ALG_4,
+              memorize: "(R U R' U') → (R' r) → (U R U' r')",
+              desc: "Hanya 1 titik kuning di tengah (0 edge kuning). Jalankan rumus 1× → terbentuk L-Kecil di kanan depan (tinggal putar U2 ke kiri belakang untuk lanjut ke 4C)."
+            }),
+            buildCase({
+              key: "4B", tab: "4B Garis → L-Kecil",
+              title: "4B — Pola Garis Horizontal → L-Kecil",
+              target: S4B_TARGET, alg: ALG_4,
+              memorize: "(R U R' U') → (R' r) → (U R U' r')",
+              desc: "Garis kuning melintang horizontal murni (UL & UR). Jalankan rumus 1× → berubah menjadi L-Kecil di kiri depan (tinggal putar U ke kiri belakang untuk lanjut ke 4C)."
+            }),
+            buildCase({
+              key: "4C", tab: "4C L-Kecil → Cross (+)",
+              title: "4C — Pola L-Kecil Kiri Belakang (UL & UB) → Cross Kuning (+)",
+              target: BASE_4, alg: ALG_4,
+              memorize: "(R U R' U') → (R' r) → (U R U' r')",
+              desc: "Pola L-Kecil murni berada di kiri & belakang atas (jam 9 dan jam 12). Jalankan rumus 1× → Cross Kuning (+) langsung jadi tanpa merusak sudut!"
+            })
+          ]
+        },
+        {
+          step: 5, stage: 2, pill: "5. Cari Ikan",
+          stageLabel: "Tahap 2 • Metode Ikan",
+          title: "Cari Pola Ikan (Rumus Sune)",
+          targetBadge: "Target: Pola Ikan Muncul — Belum Full Solved",
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "5A", tab: "5A Cross Murni (0)",
+              title: "5A — Dari Cross Murni (0 Sudut Kuning di Atas)",
+              target: S5A_TARGET, alg: ALG_5,
+              memorize: "(R U R') → U → (R U2 R')",
+              desc: "Cross kuning tanpa sudut kuning di atas. Posisikan stiker kuning samping menghadap kiri di pojok kiri depan, lalu jalankan Sune 1× → Pola Ikan langsung muncul!"
+            }),
+            buildCase({
+              key: "5B", tab: "5B Tank (2 Sudut)",
+              title: "5B — Dari Pola Tank (2 Sudut Kuning di Atas)",
+              target: S5B_TARGET, alg: ALG_5,
+              memorize: "(R U R') → U → (R U2 R')",
+              desc: "Terdapat 2 sudut kuning di atas (sisi kanan). Jalankan Sune 1× → Pola Ikan langsung muncul, siap diarahkan kepalanya ke kiri depan untuk Langkah 6!"
+            })
+          ]
+        },
+        {
+          step: 6, stage: 2, pill: "6. Full Kuning",
+          stageLabel: "Tahap 2 • Metode Ikan",
+          title: "Eksekusi Pola Ikan (Full Kuning)",
+          targetBadge: "Target: Sisi Atas 100% Full Kuning — Belum Full Solved",
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "6A", tab: "6A Ikan 1 (1× Sune)",
+              title: "6A — Ikan 1 (Kepala Ikan di Kiri Depan UFL)",
+              target: S6_TARGET, alg: ALG_6A,
+              memorize: "(R U R') → U → (R U2 R')",
+              desc: "Kepala ikan di pojok kiri depan atas (UFL) dan stiker kuning pojok kanan depan menghadap DEPAN. Eksekusi Sune 1× → sisi atas langsung 100% Full Kuning!"
+            }),
+            buildCase({
+              key: "6B", tab: "6B Ikan 2 (2× Sune)",
+              title: "6B — Ikan 2 (Kepala Ikan di UFL — Sune → U2 → Sune)",
+              target: S6_TARGET, alg: ALG_6B,
+              memorize: "[Sune] → U2 (arahkan kepala lagi) → [Sune]",
+              desc: "Kepala ikan di UFL namun stiker kuning kanan depan menghadap KANAN. Jalankan Sune 1×, putar U2 agar kepala ikan kembali ke UFL, lalu Sune 1× lagi → 100% Full Kuning!"
+            })
+          ]
+        },
+        {
+          step: 7, stage: 2, pill: "7. Corner",
+          stageLabel: "Tahap 2 • Metode Ikan",
+          title: "Corner Atas / Lampu Sorot (Pendek 10+1)",
+          targetBadge: "Target: 4 Sudut Atas Sejajar — Belum Full Solved",
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "7A", tab: "7A Depan (Kanan)",
+              title: "7A — Lampu Sorot di DEPAN (Tangan Kanan, 10+1 Gerak)",
+              target: S7_TARGET, alg: ALG_7A,
+              memorize: "(R' U L' U2) → (R U' R' U2) → (R L U')",
+              desc: "Taruh sepasang warna sudut kembar (Lampu Sorot) di DEPAN. Jalankan rumus pendek tangan kanan ini → keempat sudut atas langsung sejajar warnanya!"
+            }),
+            buildCase({
+              key: "7B", tab: "7B Belakang (Kiri)",
+              title: "7B — Lampu Sorot di BELAKANG (Tangan Kiri, 10+1 Gerak)",
+              target: S7_TARGET, alg: ALG_7B,
+              memorize: "(L' U R' U2) → (L U' L' U2) → (L R U')",
+              desc: "Taruh Lampu Sorot di BELAKANG. Pola hafalan sama persis versi tangan kiri → keempat sudut atas langsung sejajar warnanya!"
+            }),
+            buildCase({
+              key: "7C", tab: "7C Diagonal",
+              title: "7C — Belum Ada Lampu Sorot (Diagonal → Muncul di Belakang)",
+              target: S7B_START, alg: ALG_7A,
+              memorize: "Jalankan 7A 1× → Lampu Sorot muncul di Belakang (lanjut 7B)",
+              desc: "Belum ada sepasang sudut kembar di sisi mana pun. Jalankan rumus 7A 1× dari mana saja → Lampu Sorot langsung muncul di sisi BELAKANG (siap lanjut 7B)!"
+            })
+          ]
+        },
+        {
+          step: 8, stage: 2, pill: "8. Finish 100%",
+          stageLabel: "Tahap 2 • Finish 100%",
+          title: "Edge Terakhir (100% Full Solved!)",
+          targetBadge: "Target: 100% Full Solved!",
+          isFinal: true,
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "8A", tab: "8A U-Perm CW",
+              title: "8A — U-Perm Searah Jarum Jam (Sisi Full di Belakang)",
+              target: S8_TARGET, alg: ALG_8A,
+              memorize: "(R U' R U) → (R U R) → (U' R' U' R2)",
+              desc: "Arahkan 1 sisi atas yang sudah full 1 warna ke BELAKANG. Jalankan U-Perm murni R & U ini → Rubik 100% Full Solved!"
+            }),
+            buildCase({
+              key: "8B", tab: "8B U-Perm CCW",
+              title: "8B — U-Perm Berlawanan Jarum Jam (Sisi Full di Belakang)",
+              target: S8_TARGET, alg: ALG_8B,
+              memorize: "(R2 U R U) → (R' U' R' U') → (R' U R')",
+              desc: "Arahkan sisi full 1 warna ke BELAKANG (arah tukar edge berkebalikan dari 8A). Jalankan rumus ini → Rubik 100% Full Solved!"
+            }),
+            buildCase({
+              key: "8C", tab: "8C 4 Edge Tertukar",
+              title: "8C — Belum Ada Sisi Full (4 Edge Tertukar / Kombo 8A)",
+              target: S8_TARGET, alg: ALG_8C,
+              memorize: "[8A] → U → [8A] → U'",
+              desc: "Keempat sisi samping atas belum ada yang full (4 edge tertukar). Jalankan kombo 8A + U + 8A + U' murni R & U → Rubik 100% Full Solved!"
+            })
+          ]
+        }
+      ];
+
+      const STEP_MAP = {};
+      const CASE_MAP = {};
+      for (let i = 0; i < STEPS_DATA.length; i++) {
+        const s = STEPS_DATA[i];
+        STEP_MAP[s.step] = s;
+        for (let j = 0; j < s.cases.length; j++) {
+          const c = s.cases[j];
+          c.step = s.step;
+          c.stage = s.stage;
+          c.stageLabel = s.stageLabel;
+          c.targetBadge = s.targetBadge;
+          c.isFinal = !!s.isFinal;
+          c.view2D = s.view2D;
+          CASE_MAP[c.key] = c;
+        }
+      }
+
+      // =======================================================================
+      // 4. VERIFIKASI OTOMATIS (runSelfCheck) — AMAN DALAM try/catch
+      // =======================================================================
+      function runSelfCheck() {
+        try {
+          const results = [];
+          const check = (label, ok, detail) => results.push({ label, ok, detail });
+
+          // 1) Verifikasi setiap sub-kasus 1A..8C: startState + alg === targetState & uji Step +1 / Step -1
+          for (let i = 0; i < STEPS_DATA.length; i++) {
+            const s = STEPS_DATA[i];
+            for (let j = 0; j < s.cases.length; j++) {
+              const c = s.cases[j];
+              const sim = c.startState.clone();
+              let undoOk = true;
+              for (let k = 0; k < c.alg.length; k++) {
+                const before = sim.clone();
+                const mv = c.alg[k];
+                sim.applyMove(mv);
+                const undoCheck = sim.clone().applyMove(inverseMove(mv));
+                if (!undoCheck.equals(before)) undoOk = false;
+              }
+              const targetMatch = sim.equals(c.targetState);
+              const realisticOk = c.isFinal ? c.targetState.isFullySolved() : !c.targetState.isFullySolved();
+              check(
+                `${c.key} (${c.alg.length} gerak)`,
+                targetMatch && undoOk && realisticOk,
+                `target=${targetMatch}, undo=${undoOk}, realistic=${realisticOk}`
+              );
+            }
+          }
+
+          // 2) Verifikasi pola khusus Langkah 4, 5, 6
+          const c4A = CASE_MAP["4A"], c4B = CASE_MAP["4B"], c4C = CASE_MAP["4C"];
+          check("4A Titik murni (1 kuning, 0 sudut)", c4A.startState.countTopYellow() === 1 && c4A.startState.countTopYellowCorners() === 0, `U=${c4A.startState.countTopYellow()}`);
+          check("4B Garis Horizontal (UL & UR kuning, 0 sudut)",
+            c4B.startState.countTopYellow() === 3 &&
+            c4B.startState.getSticker(-1, 1, 0, 'U') === COLORS.U &&
+            c4B.startState.getSticker(1, 1, 0, 'U') === COLORS.U &&
+            c4B.startState.countTopYellowCorners() === 0,
+            `U=${c4B.startState.countTopYellow()}`
+          );
+          check("4C L-Kecil Kiri Belakang (UL & UB) → Cross (+)",
+            c4C.startState.countTopYellow() === 3 &&
+            c4C.startState.getSticker(-1, 1, 0, 'U') === COLORS.U &&
+            c4C.startState.getSticker(0, 1, -1, 'U') === COLORS.U &&
+            c4C.targetState.countTopYellow() === 5 &&
+            c4C.targetState.countTopYellowCorners() === 0,
+            `start=${c4C.startState.countTopYellow()}, end=${c4C.targetState.countTopYellow()}`
+          );
+          check("5A (0 sudut) & 5B (2 sudut) → Pola Ikan (6 kuning)",
+            CASE_MAP["5A"].startState.countTopYellowCorners() === 0 &&
+            CASE_MAP["5A"].targetState.countTopYellow() === 6 &&
+            CASE_MAP["5B"].startState.countTopYellowCorners() === 2 &&
+            CASE_MAP["5B"].targetState.countTopYellow() === 6,
+            `5A=${CASE_MAP["5A"].startState.countTopYellowCorners()}→${CASE_MAP["5A"].targetState.countTopYellow()}, 5B=${CASE_MAP["5B"].startState.countTopYellowCorners()}→${CASE_MAP["5B"].targetState.countTopYellow()}`
+          );
+          check("6A & 6B Kepala Ikan di UFL → Full Kuning (9)",
+            CASE_MAP["6A"].startState.countTopYellow() === 6 &&
+            CASE_MAP["6A"].startState.getSticker(-1, 1, 1, 'U') === COLORS.U &&
+            CASE_MAP["6A"].targetState.countTopYellow() === 9 &&
+            CASE_MAP["6B"].startState.countTopYellow() === 6 &&
+            CASE_MAP["6B"].startState.getSticker(-1, 1, 1, 'U') === COLORS.U &&
+            CASE_MAP["6B"].targetState.countTopYellow() === 9,
+            "6A & 6B OK"
+          );
+
+          const passed = results.filter(r => r.ok).length;
+          console.info(`[Rubik 3x3 Self-Check] ${passed}/${results.length} Lulus ${passed === results.length ? '✓' : '✗'}`);
+          if (passed !== results.length) {
+            results.filter(r => !r.ok).forEach(r => console.warn('[Self-Check FAIL]', r.label, r.detail));
+          }
+        } catch (err) {
+          console.info('[Rubik 3x3 Self-Check] Error:', err);
+        }
+      }
+
+      // =======================================================================
+      // 5. PURE-JS 3D CANVAS 2D ENGINE (RENDER-ON-DEMAND, 0% IDLE CPU)
+      // =======================================================================
+      const canvas = document.getElementById('rubik-canvas');
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const stageEl = document.getElementById('sim-stage');
+
+      const DEFAULT_CAM = { yaw: -0.62, pitch: 0.56, zoom: 1.0 };
+      const cam = { yaw: DEFAULT_CAM.yaw, pitch: DEFAULT_CAM.pitch, zoom: DEFAULT_CAM.zoom };
+      const CAM_DIST = 9.4;
+
+      let canvasW = 320;
+      let canvasH = 240;
+      let dpr = 1;
+      let rafId = null;
+      let isCamResetting = false;
+      let activeAnim = null;  // { move, spec, rad, isUndo, isTest, targetMoveIndex, activeChipIndex, startTime, duration, angle, sessionId, onAfterCommit }
+      let activeArrow = null; // { move, spec, rad, isUndo }
+
+      // Definisi 6 sisi cubie (body plastik + stiker inset 0.12)
+      const HALF = 0.482;
+      const STICKER = 0.415; // inset plastik tajam & rapi
+      const EPS = 0.005;
+      const FACE_DEFS = [
+        { key: 'R', n: [1, 0, 0],
+          c: [[HALF, HALF, HALF], [HALF, -HALF, HALF], [HALF, -HALF, -HALF], [HALF, HALF, -HALF]],
+          s: [[HALF + EPS, STICKER, STICKER], [HALF + EPS, -STICKER, STICKER], [HALF + EPS, -STICKER, -STICKER], [HALF + EPS, STICKER, -STICKER]] },
+        { key: 'L', n: [-1, 0, 0],
+          c: [[-HALF, HALF, -HALF], [-HALF, -HALF, -HALF], [-HALF, -HALF, HALF], [-HALF, HALF, HALF]],
+          s: [[-HALF - EPS, STICKER, -STICKER], [-HALF - EPS, -STICKER, -STICKER], [-HALF - EPS, -STICKER, STICKER], [-HALF - EPS, STICKER, STICKER]] },
+        { key: 'U', n: [0, 1, 0],
+          c: [[-HALF, HALF, -HALF], [-HALF, HALF, HALF], [HALF, HALF, HALF], [HALF, HALF, -HALF]],
+          s: [[-STICKER, HALF + EPS, -STICKER], [-STICKER, HALF + EPS, STICKER], [STICKER, HALF + EPS, STICKER], [STICKER, HALF + EPS, -STICKER]] },
+        { key: 'D', n: [0, -1, 0],
+          c: [[-HALF, -HALF, HALF], [-HALF, -HALF, -HALF], [HALF, -HALF, -HALF], [HALF, -HALF, HALF]],
+          s: [[-STICKER, -HALF - EPS, STICKER], [-STICKER, -HALF - EPS, -STICKER], [STICKER, -HALF - EPS, -STICKER], [STICKER, -HALF - EPS, STICKER]] },
+        { key: 'F', n: [0, 0, 1],
+          c: [[-HALF, HALF, HALF], [-HALF, -HALF, HALF], [HALF, -HALF, HALF], [HALF, HALF, HALF]],
+          s: [[-STICKER, STICKER, HALF + EPS], [-STICKER, -STICKER, HALF + EPS], [STICKER, -STICKER, HALF + EPS], [STICKER, STICKER, HALF + EPS]] },
+        { key: 'B', n: [0, 0, -1],
+          c: [[HALF, HALF, -HALF], [HALF, -HALF, -HALF], [-HALF, -HALF, -HALF], [-HALF, HALF, -HALF]],
+          s: [[STICKER, STICKER, -HALF - EPS], [STICKER, -STICKER, -HALF - EPS], [-STICKER, -STICKER, -HALF - EPS], [-STICKER, STICKER, -HALF - EPS]] }
+      ];
+
+      function rotate3D(v, axis, rad) {
+        const c = Math.cos(rad);
+        const s = Math.sin(rad);
+        const x = v[0], y = v[1], z = v[2];
+        if (axis === 'x') {
+          return [x, y * c - z * s, y * s + z * c];
+        }
+        return [x * c + z * s, y, -x * s + z * c];
+      }
+
+      function toCamera(p) {
+        const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+        const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+        const x1 = p[0] * cy + p[2] * sy;
+        const z1 = -p[0] * sy + p[2] * cy;
+        const y1 = p[1];
+        const y2 = y1 * cp - z1 * sp;
+        const z2 = y1 * sp + z1 * cp;
+        return [x1, y2, z2];
+      }
+
+      function project(cp, focal, cx, cy) {
+        const p = focal / Math.max(1.2, CAM_DIST - cp[2]);
+        return [cx + cp[0] * p, cy - cp[1] * p, cp[2]];
+      }
+
+      function shadeHex(hex, factor) {
+        const num = parseInt(hex.slice(1), 16);
+        const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
+        const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
+        const b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function drawRoundedQuad(pts, fill, stroke, lw, radiusFrac) {
+        ctx.beginPath();
+        const f = radiusFrac || 0.14;
+        for (let i = 0; i < 4; i++) {
+          const prev = pts[(i + 3) % 4];
+          const curr = pts[i];
+          const next = pts[(i + 1) % 4];
+          const p1x = curr[0] + (prev[0] - curr[0]) * f;
+          const p1y = curr[1] + (prev[1] - curr[1]) * f;
+          const p2x = curr[0] + (next[0] - curr[0]) * f;
+          const p2y = curr[1] + (next[1] - curr[1]) * f;
+          if (i === 0) ctx.moveTo(p1x, p1y);
+          else ctx.lineTo(p1x, p1y);
+          ctx.quadraticCurveTo(curr[0], curr[1], p2x, p2y);
+        }
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+      }
+
+      /**
+       * Panah melengkung 3D di atas layer aktif:
+       * - 1 panah untuk R/L/U, 2 panah sejajar untuk r/r'
+       * - Arah panah mengikuti tanda `rad` sebenarnya (termasuk arah terbalik saat Step -1)
+       */
+      function draw3DRotationArrows(arrowInfo, focal, cx, cy) {
+        const { move, spec, rad, isUndo } = arrowInfo;
+        const isWide = !!spec.wide;
+        const color = isUndo ? '#38bdf8' : (isWide ? '#38bdf8' : '#facc15');
+        const offsets = isWide
+          ? [1.05, 0.0]
+          : (spec.axis === 'x' ? [move.startsWith('R') ? 1.05 : -1.05] : [1.05]);
+
+        const radius = 1.98;
+        const span = spec.turns === 2 ? Math.PI * 0.8 : Math.PI * 0.56;
+        const startA = -span * 0.5;
+        const segments = 20;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (let o = 0; o < offsets.length; o++) {
+          const off = offsets[o];
+          const pts = [];
+          for (let i = 0; i <= segments; i++) {
+            const a = startA + (span * i) / segments;
+            const wp = spec.axis === 'x'
+              ? [off, Math.sin(a) * radius, Math.cos(a) * radius]
+              : [Math.sin(a) * radius, off, Math.cos(a) * radius];
+            pts.push(project(toCamera(wp), focal, cx, cy));
+          }
+
+          // Outline gelap tipis agar panah selalu terbaca di atas semua stiker
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.strokeStyle = 'rgba(11, 17, 32, 0.78)';
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // Arah mata panah sesuai tanda rad sumbu X & Y
+          const tipAtEnd = (spec.axis === 'x') ? (rad < 0) : (rad > 0);
+          const tip = tipAtEnd ? pts[pts.length - 1] : pts[0];
+          const prev = tipAtEnd ? pts[pts.length - 2] : pts[1];
+          const ang = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]);
+          const headLen = 11;
+
+          ctx.beginPath();
+          ctx.moveTo(tip[0], tip[1]);
+          ctx.lineTo(tip[0] - headLen * Math.cos(ang - 0.52), tip[1] - headLen * Math.sin(ang - 0.52));
+          ctx.lineTo(tip[0] - headLen * Math.cos(ang + 0.52), tip[1] - headLen * Math.sin(ang + 0.52));
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(11, 17, 32, 0.75)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function renderScene() {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, canvasW, canvasH);
+
+        const focal = Math.min(canvasW, canvasH) * 1.66 * cam.zoom;
+        const cx = canvasW * 0.5;
+        const cy = canvasH * 0.5;
+        const light = [0.34, 0.60, 0.72];
+        const quads = [];
+
+        const animAxis = activeAnim ? activeAnim.spec.axis : null;
+        const animAngle = activeAnim ? activeAnim.angle : 0;
+        const animFilter = activeAnim ? activeAnim.spec.filter : null;
+
+        const cubies = activeModel.cubies;
+        for (let i = 0; i < cubies.length; i++) {
+          const c = cubies[i];
+          const moving = animFilter ? animFilter(c) : false;
+
+          for (let f = 0; f < 6; f++) {
+            const fd = FACE_DEFS[f];
+
+            let n = fd.n;
+            if (moving) n = rotate3D(n, animAxis, animAngle);
+            const camN = toCamera(n);
+
+            const bodyPts = [];
+            let sumX = 0, sumY = 0, sumZ = 0;
+            for (let k = 0; k < 4; k++) {
+              let wp = [c.x + fd.c[k][0], c.y + fd.c[k][1], c.z + fd.c[k][2]];
+              if (moving) wp = rotate3D(wp, animAxis, animAngle);
+              const cp = toCamera(wp);
+              sumX += cp[0]; sumY += cp[1]; sumZ += cp[2];
+              bodyPts.push(project(cp, focal, cx, cy));
+            }
+
+            const cx2 = sumX * 0.25;
+            const cy2 = sumY * 0.25;
+            const cz2 = sumZ * 0.25;
+
+            // Backface culling presisi perspektif
+            const dotCam = (-cx2) * camN[0] + (-cy2) * camN[1] + (CAM_DIST - cz2) * camN[2];
+            if (dotCam <= 0) continue;
+
+            const stickerColor = c.stickers[fd.key];
+            let stickerPts = null;
+            if (stickerColor) {
+              stickerPts = [];
+              for (let k = 0; k < 4; k++) {
+                let wp = [c.x + fd.s[k][0], c.y + fd.s[k][1], c.z + fd.s[k][2]];
+                if (moving) wp = rotate3D(wp, animAxis, animAngle);
+                stickerPts.push(project(toCamera(wp), focal, cx, cy));
+              }
+            }
+
+            const ndotl = Math.max(0, camN[0] * light[0] + camN[1] * light[1] + camN[2] * light[2]);
+            const shade = 0.72 + ndotl * 0.34;
+
+            quads.push({ depth: cz2, bodyPts, stickerPts, stickerColor, shade });
+          }
+        }
+
+        // Painter's Algorithm: dari z terjauh ke terdekat
+        quads.sort((a, b) => a.depth - b.depth);
+
+        for (let i = 0; i < quads.length; i++) {
+          const q = quads[i];
+          drawRoundedQuad(q.bodyPts, COLORS.plastic, '#0f172a', 1.2, 0.10);
+          if (q.stickerColor && q.stickerPts) {
+            drawRoundedQuad(q.stickerPts, shadeHex(q.stickerColor, q.shade), 'rgba(15, 23, 42, 0.45)', 0.8, 0.16);
+          }
+        }
+
+        if (activeArrow) {
+          draw3DRotationArrows(activeArrow, focal, cx, cy);
+        }
+      }
+
+      // Render-on-demand: loop RAF hanya berjalan saat dibutuhkan (0% idle CPU)
+      function requestFrame() {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function commitAnim(anim, triggerCallback) {
+        activeAnim = null;
+        activeArrow = null;
+        activeModel.applyMove(anim.move);
+        if (!anim.isTest && typeof anim.targetMoveIndex === 'number') {
+          currentMoveIndex = anim.targetMoveIndex;
+        }
+        updateSolvedChip();
+        renderScene();
+        if (triggerCallback && anim.onAfterCommit && anim.sessionId === animSessionId) {
+          anim.onAfterCommit();
+        }
+      }
+
+      /**
+       * Anti Race Condition: segera commit animasi yang sedang berjalan secara sinkron
+       * sebelum memulai Step -1, Step +1, Ulangi, atau ganti kasus.
+       */
+      function flushActiveAnim() {
+        if (!activeAnim) return;
+        commitAnim(activeAnim, false);
+      }
+
+      function tick(now) {
+        rafId = null;
+        let needMore = false;
+
+        if (isCamResetting) {
+          const lerp = 0.16;
+          cam.yaw += (DEFAULT_CAM.yaw - cam.yaw) * lerp;
+          cam.pitch += (DEFAULT_CAM.pitch - cam.pitch) * lerp;
+          cam.zoom += (DEFAULT_CAM.zoom - cam.zoom) * lerp;
+          if (
+            Math.abs(cam.yaw - DEFAULT_CAM.yaw) < 0.003 &&
+            Math.abs(cam.pitch - DEFAULT_CAM.pitch) < 0.003 &&
+            Math.abs(cam.zoom - DEFAULT_CAM.zoom) < 0.003
+          ) {
+            cam.yaw = DEFAULT_CAM.yaw;
+            cam.pitch = DEFAULT_CAM.pitch;
+            cam.zoom = DEFAULT_CAM.zoom;
+            isCamResetting = false;
+          } else {
+            needMore = true;
+          }
+        }
+
+        if (activeAnim) {
+          const elapsed = now - activeAnim.startTime;
+          const t = Math.min(1, elapsed / activeAnim.duration);
+          const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          activeAnim.angle = activeAnim.rad * eased;
+
+          if (t >= 1) {
+            commitAnim(activeAnim, true);
+          } else {
+            needMore = true;
+          }
+        }
+
+        renderScene();
+        if (needMore) requestFrame();
+      }
+
+      // Responsive Canvas Sizing (debounced, tanpa ResizeObserver loop)
+      function sizeCanvas() {
+        const rect = stageEl.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        canvasW = Math.round(rect.width);
+        canvasH = Math.round(rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(canvasW * dpr);
+        canvas.height = Math.round(canvasH * dpr);
+        renderScene();
+      }
+
+      let resizeTimer = null;
+      function handleResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(sizeCanvas, 80);
+      }
+      window.addEventListener('resize', handleResize, { passive: true });
+      window.addEventListener('orientationchange', handleResize, { passive: true });
+
+      // Pointer Events (Mouse Drag, Single-Touch Drag, Pinch Zoom) & Wheel Zoom HANYA pada <canvas>
+      const activePointers = new Map();
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+
+      function getPinchDistance() {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isCamResetting = false;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (activePointers.size === 2) {
+          pinchStartDist = getPinchDistance();
+          pinchStartZoom = cam.zoom;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const prev = activePointers.get(e.pointerId);
+        if (!prev) return;
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        prev.x = e.clientX;
+        prev.y = e.clientY;
+
+        if (activePointers.size === 1) {
+          cam.yaw -= dx * 0.01;
+          cam.pitch = Math.max(-1.25, Math.min(1.25, cam.pitch + dy * 0.01));
+          requestFrame();
+        } else if (activePointers.size === 2 && pinchStartDist > 10) {
+          const dist = getPinchDistance();
+          cam.zoom = Math.max(0.65, Math.min(1.55, pinchStartZoom * (dist / pinchStartDist)));
+          requestFrame();
+        }
+      });
+
+      function removePointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) pinchStartDist = 0;
+      }
+      canvas.addEventListener('pointerup', removePointer);
+      canvas.addEventListener('pointercancel', removePointer);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        isCamResetting = false;
+        const delta = e.deltaY > 0 ? -0.08 : 0.08;
+        cam.zoom = Math.max(0.65, Math.min(1.55, cam.zoom + delta));
+        requestFrame();
+      }, { passive: false });
+
+      window.resetCameraView = function () {
+        isCamResetting = true;
+        requestFrame();
+      };
+
+      // =======================================================================
+      // 6. DIAGRAM 2D MINI DINAMIS (AWAL -> HASIL DARI CubeModel)
+      // =======================================================================
+      function renderSingleMini2D(model, viewType) {
+        if (viewType === 'top') {
+          // Tahap 2 (L4-L8): Grid 3x3 sisi Atas (U) + 4 strip samping (B atas, F bawah, L kiri, R kanan)
+          const bStrip = [-1, 0, 1].map(x => `<span class="m2-sh" style="background:${model.getSticker(x, 1, -1, 'B')}"></span>`).join('');
+          const fStrip = [-1, 0, 1].map(x => `<span class="m2-sh" style="background:${model.getSticker(x, 1, 1, 'F')}"></span>`).join('');
+          let rows = '';
+          for (const z of [-1, 0, 1]) {
+            const ls = `<span class="m2-sv" style="background:${model.getSticker(-1, 1, z, 'L')}"></span>`;
+            const rs = `<span class="m2-sv" style="background:${model.getSticker(1, 1, z, 'R')}"></span>`;
+            const cells = [-1, 0, 1].map(x => `<span class="m2-cell" style="background:${model.getSticker(x, 1, z, 'U')}"></span>`).join('');
+            rows += `<div class="m2-row">${ls}<div class="m2-cells">${cells}</div>${rs}</div>`;
+          }
+          return `
+            <div class="mini-2d" title="Tampak Atas (Atas=Belakang, Bawah=Depan)">
+              <span class="m2-lbl">Blkg</span>
+              <div class="m2-cells">${bStrip}</div>
+              ${rows}
+              <div class="m2-cells">${fStrip}</div>
+              <span class="m2-lbl front">Depan</span>
+            </div>
+          `;
+        } else {
+          // Tahap 1 (L1-L3): Grid 3x3 sisi Depan (F) + strip U depan, R depan, L depan, D depan
+          const uFront = [-1, 0, 1].map(x => `<span class="m2-sh" style="background:${model.getSticker(x, 1, 1, 'U')}"></span>`).join('');
+          const dFront = [-1, 0, 1].map(x => `<span class="m2-sh" style="background:${model.getSticker(x, -1, 1, 'D')}"></span>`).join('');
+          let rows = '';
+          for (const y of [1, 0, -1]) {
+            const ls = `<span class="m2-sv" style="background:${model.getSticker(-1, y, 1, 'L')}"></span>`;
+            const rs = `<span class="m2-sv" style="background:${model.getSticker(1, y, 1, 'R')}"></span>`;
+            const cells = [-1, 0, 1].map(x => `<span class="m2-cell" style="background:${model.getSticker(x, y, 1, 'F')}"></span>`).join('');
+            rows += `<div class="m2-row">${ls}<div class="m2-cells">${cells}</div>${rs}</div>`;
+          }
+          return `
+            <div class="mini-2d" title="Tampak Depan + Strip Atas, Kiri, Kanan, Bawah">
+              <span class="m2-lbl top">Atas (U)</span>
+              <div class="m2-cells">${uFront}</div>
+              ${rows}
+              <div class="m2-cells">${dFront}</div>
+              <span class="m2-lbl">Bawah (D)</span>
+            </div>
+          `;
+        }
+      }
+
+      function renderStartEndDiagrams(c) {
+        return `
+          <div class="diagram-box">
+            <span class="diagram-caption">Awal (${c.key})</span>
+            ${renderSingleMini2D(c.startState, c.view2D)}
+          </div>
+          <div class="diagram-arrow" aria-hidden="true">
+            <span>→</span>
+            <small>${c.alg.length} Gerak</small>
+          </div>
+          <div class="diagram-box">
+            <span class="diagram-caption result">Hasil</span>
+            ${renderSingleMini2D(c.targetState, c.view2D)}
+          </div>
+        `;
+      }
+
+      // =======================================================================
+      // 7. STATE APLIKASI, ANIMASI MAJU/MUNDUR, PROGRES & SINKRONISASI UI
+      // =======================================================================
+      let currentStepNum = 1;
+      let currentCaseKey = "1A";
+      let currentMoveIndex = 0;
+      let isPlaying = false;
+      let animSpeed = 1;
+      let animSessionId = 0;
+      let playTimeout = null;
+      let activeModel = CASE_MAP["1A"].startState.clone();
+      let completedSteps = new Set();
+
+      const STORAGE_KEY = 'rubik_ikan_8steps_v5';
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) completedSteps = new Set(arr.filter(n => n >= 1 && n <= 8));
+          }
+        } catch (_) {}
+      }
+
+      function saveProgress() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedSteps))); } catch (_) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+
+      window.copyCurrentFormula = function () {
+        const c = CASE_MAP[currentCaseKey];
+        if (!c) return;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = c.algStr;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(`Rumus ${c.key} disalin!`);
+        } catch (_) {
+          showToast('Gagal menyalin rumus.');
+        }
+      };
+
+      window.openModal = function (id) {
+        const el = document.getElementById(id);
+        if (el) { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }
+      };
+
+      window.closeModal = function (id) {
+        const el = document.getElementById(id);
+        if (el) { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
+      };
+
+      function setMoveStatus(tag, desc, isUndo) {
+        const tagEl = document.getElementById('move-tag');
+        tagEl.textContent = tag;
+        tagEl.classList.toggle('undo', !!isUndo);
+        document.getElementById('move-desc').textContent = desc;
+      }
+
+      function updateSolvedChip() {
+        const el = document.getElementById('solved-chip');
+        el.classList.toggle('show', activeModel.isFullySolved());
+      }
+
+      function getEffectiveMoveIndex() {
+        if (activeAnim && !activeAnim.isTest && typeof activeAnim.targetMoveIndex === 'number') {
+          return activeAnim.targetMoveIndex;
+        }
+        return currentMoveIndex;
+      }
+
+      function renderStepPills(autoScroll) {
+        const wrap = document.getElementById('step-pills');
+        wrap.innerHTML = STEPS_DATA.map(s => {
+          const active = s.step === currentStepNum;
+          const done = completedSteps.has(s.step);
+          return `<button type="button" id="pill-step-${s.step}" class="step-pill${done ? ' done' : ''}${active ? ' active' : ''}" onclick="selectStep(${s.step})">${done ? '✓ ' : ''}${s.pill}</button>`;
+        }).join('');
+
+        if (autoScroll) {
+          const activeBtn = document.getElementById(`pill-step-${currentStepNum}`);
+          if (activeBtn && activeBtn.scrollIntoView) {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        }
+      }
+
+      function renderSubcaseTabs() {
+        const s = STEP_MAP[currentStepNum];
+        document.getElementById('subcase-tabs').innerHTML = s.cases.map(c => `
+          <button type="button" class="subcase-tab${c.key === currentCaseKey ? ' active' : ''}" onclick="selectCase('${c.key}', false)">${c.tab}</button>
+        `).join('');
+      }
+
+      function renderTokens() {
+        const c = CASE_MAP[currentCaseKey];
+        const dispIdx = currentMoveIndex;
+        document.getElementById('card-move-progress').textContent = `${dispIdx}/${c.alg.length} Gerak`;
+        document.getElementById('move-counter-badge').textContent = `Gerakan: ${dispIdx} / ${c.alg.length}`;
+
+        const activeChip = (activeAnim && !activeAnim.isTest) ? activeAnim.activeChipIndex : -1;
+        const isUndoing = !!(activeAnim && activeAnim.isUndo);
+
+        document.getElementById('tokens-wrap').innerHTML = c.alg.map((m, idx) => {
+          let cls = 'token-chip';
+          if (idx === activeChip) {
+            cls += isUndoing ? ' undoing' : ' active';
+          } else if (idx < dispIdx) {
+            cls += (idx === dispIdx - 1 && !activeAnim) ? ' last-done' : ' done';
+          } else if (idx === dispIdx && !activeAnim) {
+            cls += ' next';
+          }
+          return `<button type="button" class="${cls}" onclick="jumpToMove(${idx + 1})" title="Lompat ke selesai gerakan ke-${idx + 1}">${m}</button>`;
+        }).join('');
+      }
+
+      function updateControlButtons() {
+        const c = CASE_MAP[currentCaseKey];
+        const effIdx = getEffectiveMoveIndex();
+        const icon = document.getElementById('play-icon');
+        const lbl = document.getElementById('play-label');
+        const btnBack = document.getElementById('btn-step-back');
+        const btnFwd = document.getElementById('btn-step-fwd');
+
+        if (isPlaying) {
+          icon.textContent = '⏸';
+          lbl.textContent = 'Jeda';
+        } else {
+          icon.textContent = '▶';
+          lbl.textContent = effIdx >= c.alg.length ? 'Ulangi' : 'Animasikan';
+        }
+        btnBack.disabled = effIdx <= 0;
+        btnFwd.disabled = effIdx >= c.alg.length;
+      }
+
+      function updateDoneButton() {
+        const isDone = completedSteps.has(currentStepNum);
+        document.getElementById('btn-done').className = isDone ? 'done-btn is-done' : 'done-btn';
+        document.getElementById('done-check').textContent = isDone ? '✓' : '';
+        document.getElementById('done-text').textContent = isDone ? 'Selesai' : 'Tandai Selesai';
+      }
+
+      function updateProgressUI() {
+        const count = completedSteps.size;
+        document.getElementById('header-progress').textContent = `${count}/8`;
+        document.getElementById('modal-progress-sub').textContent = `${count} / 8 Langkah Selesai`;
+        document.getElementById('desk-progress-label').textContent = `${count} / 8 Selesai`;
+
+        // Desktop checklist grid
+        document.getElementById('desk-grid').innerHTML = STEPS_DATA.map(s => {
+          const done = completedSteps.has(s.step);
+          const active = s.step === currentStepNum;
+          return `
+            <div class="desk-item${done ? ' done' : ''}${active ? ' active' : ''}">
+              <button type="button" class="desk-chk" onclick="toggleStepDone(${s.step})" aria-label="Tandai langkah ${s.step}">${done ? '✓' : ''}</button>
+              <button type="button" class="desk-lbl" onclick="selectStep(${s.step})">${s.pill}</button>
+            </div>
+          `;
+        }).join('');
+
+        // Modal daftar 8 langkah
+        let html = '';
+        let lastStage = 0;
+        for (let i = 0; i < STEPS_DATA.length; i++) {
+          const s = STEPS_DATA[i];
+          if (s.stage !== lastStage) {
+            lastStage = s.stage;
+            html += `<div class="stage-divider${s.stage === 2 ? ' s2' : ''}">${s.stage === 1 ? 'Tahap 1 — Layer Putih & Tengah (Langkah 1–3)' : 'Tahap 2 — Layer Kuning & Finish (Langkah 4–8)'}</div>`;
+          }
+          const done = completedSteps.has(s.step);
+          const active = s.step === currentStepNum;
+          html += `
+            <div class="modal-step-row${active ? ' active' : ''}">
+              <button type="button" class="modal-chk${done ? ' done' : ''}" onclick="toggleStepDone(${s.step})">✓</button>
+              <button type="button" class="modal-step-text" onclick="selectStep(${s.step}); closeModal('steps-modal');">
+                <div class="modal-step-title">${s.step}. ${s.title}</div>
+                <div class="modal-step-sub">${s.cases.length} Sub-kasus • ${s.targetBadge}</div>
+              </button>
+              <button type="button" class="modal-go-btn" onclick="selectStep(${s.step}); closeModal('steps-modal');">Buka</button>
+            </div>
+          `;
+        }
+        document.getElementById('modal-steps-list').innerHTML = html;
+      }
+
+      function updateActiveCard() {
+        const c = CASE_MAP[currentCaseKey];
+        const s = STEP_MAP[currentStepNum];
+
+        const tBadge = document.getElementById('target-status-badge');
+        tBadge.className = 'target-status-badge ' + (c.isFinal ? 'final' : (s.stage === 1 ? 'stage1' : ''));
+        document.getElementById('target-status-text').textContent = c.targetBadge;
+
+        const sp = document.getElementById('card-stage-pill');
+        sp.textContent = s.stageLabel;
+        sp.className = 'stage-pill' + (c.isFinal ? ' final' : (s.stage === 2 ? ' stage2' : ''));
+
+        document.getElementById('card-title').textContent = c.title;
+        document.getElementById('card-desc').textContent = c.desc;
+        document.getElementById('diagrams-panel').innerHTML = renderStartEndDiagrams(c);
+
+        const mem = document.getElementById('memorize-row');
+        if (c.memorize) {
+          mem.textContent = `Pola Hafalan: ${c.memorize}`;
+          mem.classList.add('show');
+        } else {
+          mem.textContent = '';
+          mem.classList.remove('show');
+        }
+
+        document.getElementById('btn-prev').disabled = currentStepNum <= 1;
+        document.getElementById('btn-next').disabled = currentStepNum >= 8;
+
+        renderTokens();
+        updateControlButtons();
+        updateDoneButton();
+        updateSolvedChip();
+      }
+
+      function stopPlayback() {
+        animSessionId++;
+        isPlaying = false;
+        clearTimeout(playTimeout);
+      }
+
+      function startMoveAnim(opts) {
+        const spec = MOVE_SPECS[opts.move];
+        if (!spec) {
+          if (opts.onAfterCommit) opts.onAfterCommit();
+          return;
+        }
+        // Untuk undo gerak 180° (R2/L2/U2), balik tanda rad agar visualnya benar-benar memutar balik
+        const rad = (opts.isUndo && spec.turns === 2) ? -spec.rad : spec.rad;
+        const baseMs = spec.turns === 2 ? 460 : 320;
+
+        activeArrow = { move: opts.move, spec, rad, isUndo: !!opts.isUndo };
+        activeAnim = {
+          move: opts.move,
+          spec,
+          rad,
+          isUndo: !!opts.isUndo,
+          isTest: !!opts.isTest,
+          targetMoveIndex: opts.targetMoveIndex,
+          activeChipIndex: typeof opts.activeChipIndex === 'number' ? opts.activeChipIndex : -1,
+          startTime: performance.now(),
+          duration: Math.max(110, baseMs / animSpeed),
+          angle: 0,
+          sessionId: opts.sessionId,
+          onAfterCommit: opts.onAfterCommit || null
+        };
+
+        const descPrefix = opts.isUndo ? `Mundur (${opts.move}): ` : '';
+        setMoveStatus(opts.isUndo ? `↩ ${opts.move}` : opts.move, descPrefix + (MOVE_DESC[opts.move] || opts.move), opts.isUndo);
+        renderTokens();
+        updateControlButtons();
+        requestFrame();
+      }
+
+      function playLoop(sessionId) {
+        if (sessionId !== animSessionId || !isPlaying) return;
+        const c = CASE_MAP[currentCaseKey];
+        if (currentMoveIndex >= c.alg.length) {
+          isPlaying = false;
+          setMoveStatus('SELESAI', activeModel.isFullySolved() ? 'Selesai! Rubik 100% FULL SOLVED!' : `Target ${c.key} tercapai!`, false);
+          renderTokens();
+          updateControlButtons();
+          return;
+        }
+        const idx = currentMoveIndex;
+        const move = c.alg[idx];
+        startMoveAnim({
+          move,
+          isUndo: false,
+          isTest: false,
+          targetMoveIndex: idx + 1,
+          activeChipIndex: idx,
+          sessionId,
+          onAfterCommit: () => {
+            renderTokens();
+            updateControlButtons();
+            if (!isPlaying || sessionId !== animSessionId) return;
+            playTimeout = setTimeout(() => playLoop(sessionId), Math.max(60, Math.round(135 / animSpeed)));
+          }
+        });
+      }
+
+      window.selectStep = function (stepNum) {
+        const s = STEP_MAP[stepNum];
+        if (s) window.selectCase(s.cases[0].key, true);
+      };
+
+      window.prevStep = function () { if (currentStepNum > 1) window.selectStep(currentStepNum - 1); };
+      window.nextStep = function () { if (currentStepNum < 8) window.selectStep(currentStepNum + 1); };
+
+      window.selectCase = function (caseKey, autoScrollPill) {
+        const c = CASE_MAP[caseKey];
+        if (!c) return;
+        stopPlayback();
+        flushActiveAnim();
+        currentStepNum = c.step;
+        currentCaseKey = c.key;
+        currentMoveIndex = 0;
+        activeModel = c.startState.clone();
+        renderStepPills(!!autoScrollPill);
+        renderSubcaseTabs();
+        updateActiveCard();
+        updateProgressUI();
+        setMoveStatus('SIAP', `Posisi awal ${c.key} siap • Tekan Animasikan atau Step`, false);
+        renderScene();
+      };
+
+      window.resetCurrentCase = function () {
+        window.selectCase(currentCaseKey, false);
+      };
+
+      window.togglePlayPause = function () {
+        const c = CASE_MAP[currentCaseKey];
+        if (isPlaying) {
+          stopPlayback();
+          flushActiveAnim();
+          renderTokens();
+          updateControlButtons();
+          setMoveStatus('JEDA', `Dijeda pada gerakan ${currentMoveIndex}/${c.alg.length}`, false);
+          return;
+        }
+        flushActiveAnim();
+        if (currentMoveIndex >= c.alg.length) {
+          currentMoveIndex = 0;
+          activeModel = c.startState.clone();
+          updateSolvedChip();
+          renderScene();
+        }
+        isPlaying = true;
+        const mySession = ++animSessionId;
+        updateControlButtons();
+        playLoop(mySession);
+      };
+
+      window.stepForward = function () {
+        const c = CASE_MAP[currentCaseKey];
+        stopPlayback();
+        flushActiveAnim();
+        if (currentMoveIndex >= c.alg.length) {
+          renderTokens();
+          updateControlButtons();
+          return;
+        }
+        const idx = currentMoveIndex;
+        const move = c.alg[idx];
+        const mySession = ++animSessionId;
+        startMoveAnim({
+          move,
+          isUndo: false,
+          isTest: false,
+          targetMoveIndex: idx + 1,
+          activeChipIndex: idx,
+          sessionId: mySession,
+          onAfterCommit: () => {
+            if (currentMoveIndex >= c.alg.length) {
+              setMoveStatus('SELESAI', activeModel.isFullySolved() ? 'Selesai! Rubik 100% FULL SOLVED!' : `Target ${c.key} tercapai!`, false);
+            }
+            renderTokens();
+            updateControlButtons();
+          }
+        });
+      };
+
+      window.stepBackward = function () {
+        const c = CASE_MAP[currentCaseKey];
+        stopPlayback();
+        flushActiveAnim();
+        if (currentMoveIndex <= 0) {
+          renderTokens();
+          updateControlButtons();
+          return;
+        }
+        const targetIdx = currentMoveIndex - 1;
+        const undoMove = inverseMove(c.alg[targetIdx]);
+        const mySession = ++animSessionId;
+        startMoveAnim({
+          move: undoMove,
+          isUndo: true,
+          isTest: false,
+          targetMoveIndex: targetIdx,
+          activeChipIndex: targetIdx,
+          sessionId: mySession,
+          onAfterCommit: () => {
+            if (currentMoveIndex === 0) {
+              setMoveStatus('AWAL', `Kembali ke posisi awal ${c.key}`, false);
+            }
+            renderTokens();
+            updateControlButtons();
+          }
+        });
+      };
+
+      window.jumpToMove = function (targetIdx) {
+        const c = CASE_MAP[currentCaseKey];
+        stopPlayback();
+        flushActiveAnim();
+        currentMoveIndex = Math.max(0, Math.min(c.alg.length, targetIdx));
+        activeModel = c.startState.clone();
+        for (let i = 0; i < currentMoveIndex; i++) activeModel.applyMove(c.alg[i]);
+        renderTokens();
+        updateControlButtons();
+        updateSolvedChip();
+        setMoveStatus(
+          currentMoveIndex >= c.alg.length ? 'SELESAI' : `#${currentMoveIndex}`,
+          currentMoveIndex >= c.alg.length
+            ? (activeModel.isFullySolved() ? 'Selesai! Rubik 100% FULL SOLVED!' : `Target ${c.key} tercapai!`)
+            : `Lompat ke gerakan ${currentMoveIndex}/${c.alg.length}`,
+          false
+        );
+        renderScene();
+      };
+
+      window.setSpeed = function (val) {
+        animSpeed = val;
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.speed) === animSpeed);
+        });
+      };
+
+      window.toggleStepDone = function (stepNum) {
+        if (completedSteps.has(stepNum)) completedSteps.delete(stepNum);
+        else completedSteps.add(stepNum);
+        saveProgress();
+        renderStepPills(false);
+        updateProgressUI();
+        updateDoneButton();
+      };
+
+      window.toggleCurrentStepDone = function () {
+        const wasDone = completedSteps.has(currentStepNum);
+        window.toggleStepDone(currentStepNum);
+        showToast(wasDone ? `Langkah ${currentStepNum} dibatalkan.` : `Langkah ${currentStepNum} ditandai selesai!`);
+      };
+
+      window.resetProgress = function () {
+        completedSteps.clear();
+        saveProgress();
+        renderStepPills(false);
+        updateProgressUI();
+        updateDoneButton();
+        showToast('Progres belajar direset ke 0/8.');
+      };
+
+      window.testSingleMove = function (move) {
+        stopPlayback();
+        flushActiveAnim();
+        const mySession = ++animSessionId;
+        startMoveAnim({
+          move,
+          isUndo: false,
+          isTest: true,
+          targetMoveIndex: currentMoveIndex,
+          activeChipIndex: -1,
+          sessionId: mySession,
+          onAfterCommit: () => {
+            updateControlButtons();
+          }
+        });
+      };
+
+      // Render Legenda Notasi Interaktif
+      document.getElementById('notation-grid').innerHTML = NOTATION_ITEMS.map(n => `
+        <button type="button" class="notation-btn" onclick="testSingleMove('${n.move.replace("'", "\\'")}'); closeModal('legend-modal');">
+          <span class="sym">${n.move}</span>
+          <span class="lbl">${n.desc}</span>
+        </button>
+      `).join('');
+
+      // Inisialisasi aplikasi
+      runSelfCheck();
+      loadProgress();
+      window.selectCase('1A', true);
+      sizeCanvas();
+    })();
+  </script>
+</body>
+</html>
