@@ -1288,7 +1288,7 @@
             <rect x="16.5" y="16.5" width="5.5" height="5.5" rx="1"/>
           </svg>
         </div>
-        <h1 class="brand-title">Rubik 3×3 <span>Tutorial</span></h1>
+        <h1 class="brand-title">Rubik 3×3 <span>Guide</span></h1>
         <span class="brand-tag">POV Kuning di Atas • Tanpa F / D / y / M</span>
         <button type="button" class="progress-badge" onclick="openModal('steps-modal')" title="Lihat progres 8 langkah">
           <span class="dot"></span>
@@ -2657,8 +2657,8 @@
         prev.y = e.clientY;
 
         if (activePointers.size === 1) {
-          cam.yaw -= dx * 0.01;
-          cam.pitch = Math.max(-1.25, Math.min(1.25, cam.pitch + dy * 0.01));
+          cam.yaw += dx * 0.0085;
+          cam.pitch = Math.max(-1.15, Math.min(1.15, cam.pitch + dy * 0.0085));
           requestFrame();
         } else if (activePointers.size === 2 && pinchStartDist > 10) {
           const dist = getPinchDistance();
