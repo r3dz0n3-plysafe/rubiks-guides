@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Panduan Rubik 3x3</title>
+  <title>Panduan Rubik 3x3 — 3 Metode (Ikan, CFOP Cepat &amp; Kanal-M)</title>
   <style>
     /* =========================================================================
        1. DESIGN TOKENS & BASE RESET (ZERO CDN / ZERO WEBGL / MOBILE-FIRST)
@@ -28,6 +28,8 @@
       --sky-soft: rgba(56, 189, 248, 0.15);
       --indigo: #818cf8;
       --indigo-soft: rgba(129, 140, 248, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.16);
       --emerald: #22c55e;
       --emerald-soft: rgba(34, 197, 94, 0.16);
       --radius-sm: 8px;
@@ -243,7 +245,7 @@
     .sim-stage {
       position: relative;
       width: 100%;
-      height: clamp(200px, 32dvh, 268px);
+      height: clamp(190px, 30dvh, 250px);
       background: radial-gradient(circle at 50% 44%, #1e293b 0%, #0f172a 62%, #080d18 100%);
       border-bottom: 1px solid var(--border);
       overflow: hidden;
@@ -299,6 +301,8 @@
     }
     .target-status-badge.stage1 { color: #7dd3fc; }
     .target-status-badge.stage1 .dot { background: var(--sky); }
+    .target-status-badge.kanalm { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.45); }
+    .target-status-badge.kanalm .dot { background: var(--violet); }
     .target-status-badge.final {
       background: rgba(6, 78, 59, 0.9);
       border-color: rgba(34, 197, 94, 0.65);
@@ -528,12 +532,65 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding: 7px 9px 8px;
-      gap: 6px;
+      padding: 6px 9px 7px;
+      gap: 5px;
       overflow: hidden;
     }
 
-    /* Horizontal Swipeable Step Pills (1-8) */
+    /* 3-Method Compact Segmented Switcher */
+    .method-switcher {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .method-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .method-btn:hover { color: var(--text-main); background: rgba(30, 41, 59, 0.55); }
+    .method-btn.active-pemula {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1120;
+      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.25);
+    }
+    .method-btn.active-cfop {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #082f49;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.25);
+    }
+    .method-btn.active-kanalm {
+      background: linear-gradient(135deg, #a78bfa, #7c3aed);
+      color: #f8fafc;
+      box-shadow: 0 2px 10px rgba(167, 139, 250, 0.28);
+    }
+    .method-btn .m-badge {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 17, 32, 0.24);
+      flex-shrink: 0;
+    }
+    .method-btn.active-kanalm .m-badge { background: rgba(255, 255, 255, 0.2); }
+
+    /* Horizontal Swipeable Step Pills */
     .step-pills {
       flex: 0 0 auto;
       display: flex;
@@ -617,17 +674,24 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-      padding: 9px 11px;
+      padding: 8px 11px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .card-header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .card-pills-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
     }
     .stage-pill {
       display: inline-flex;
@@ -645,10 +709,26 @@
       color: #fde047;
       border-color: rgba(250, 204, 21, 0.38);
     }
+    .stage-pill.kanalm {
+      background: var(--violet-soft);
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.42);
+    }
     .stage-pill.final {
       background: var(--emerald-soft);
       color: #4ade80;
       border-color: rgba(34, 197, 94, 0.45);
+    }
+    .method-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px 7px;
+      border-radius: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      background: var(--bg-base);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
     }
     .move-progress {
       font-family: var(--font-mono);
@@ -1020,8 +1100,9 @@
       .control-bar { padding: 10px 12px; gap: 8px; }
       .btn-ctrl { padding: 7px 12px; font-size: 12px; }
       .btn-play { padding: 7px 16px; font-size: 12.5px; }
-      .guide-col { padding: 0; gap: 8px; height: 100%; }
-      .guide-card-body { padding: 14px 16px; gap: 10px; }
+      .guide-col { padding: 0; gap: 7px; height: 100%; }
+      .method-btn { min-height: 34px; font-size: 11.5px; }
+      .guide-card-body { padding: 13px 16px; gap: 9px; }
       .case-title { font-size: 14px; }
       .case-desc { font-size: 12.5px; }
       .m2-cell { width: 17px; height: 17px; }
@@ -1031,7 +1112,7 @@
     }
 
     /* =========================================================================
-       6. MODALS / BOTTOM SHEETS (LEGENDA NOTASI & DAFTAR 8 LANGKAH)
+       6. MODALS / BOTTOM SHEETS (LEGENDA NOTASI & DAFTAR LANGKAH)
        ========================================================================= */
     .modal-root {
       position: fixed;
@@ -1179,6 +1260,8 @@
       font-weight: 800;
       color: var(--accent);
     }
+    .notation-btn.wide .sym { color: var(--sky); }
+    .notation-btn.mid .sym { color: var(--violet); }
     .notation-btn .lbl {
       font-size: 10px;
       color: var(--text-muted);
@@ -1195,6 +1278,7 @@
       padding: 4px 2px 0;
     }
     .stage-divider.s2 { color: var(--accent); }
+    .stage-divider.km { color: var(--violet); }
 
     .modal-step-row {
       display: flex;
@@ -1289,15 +1373,15 @@
           </svg>
         </div>
         <h1 class="brand-title">Rubik 3×3 <span>Guide</span></h1>
-        <span class="brand-tag">POV Kuning di Atas • Tanpa F / D / y / M</span>
-        <button type="button" class="progress-badge" onclick="openModal('steps-modal')" title="Lihat progres 8 langkah">
+        <span id="header-method-tag" class="brand-tag">POV Kuning di Atas • Tanpa F / D / y / M</span>
+        <button type="button" class="progress-badge" onclick="openModal('steps-modal')" title="Lihat progres langkah metode aktif">
           <span class="dot"></span>
           <span id="header-progress">0/8</span>
         </button>
       </div>
       <div class="top-actions">
         <button type="button" class="top-btn" onclick="openModal('legend-modal')">Legenda</button>
-        <button type="button" class="top-btn accent" onclick="openModal('steps-modal')">8 Langkah</button>
+        <button type="button" id="btn-steps-modal" class="top-btn accent" onclick="openModal('steps-modal')">8 Langkah</button>
       </div>
     </div>
   </header>
@@ -1366,9 +1450,22 @@
       </div>
     </section>
 
-    <!-- RIGHT / BOTTOM COLUMN: STEP PILLS + SUB-CASE TABS + SINGLE GUIDE CARD -->
+    <!-- RIGHT / BOTTOM COLUMN: 3-METHOD SWITCHER + STEP PILLS + SUB-CASE TABS + ACTIVE CARD -->
     <section class="guide-col">
-      <!-- Horizontal Swipeable Step Pills (1-8) -->
+      <!-- 3-Method Segmented Switcher -->
+      <div id="method-switcher" class="method-switcher" role="tablist" aria-label="Pilih Metode Rubik">
+        <button type="button" id="mbtn-pemula" class="method-btn active-pemula" role="tab" onclick="selectMethod('pemula')">
+          <span>Pemula (Ikan)</span><span class="m-badge">8</span>
+        </button>
+        <button type="button" id="mbtn-cfop" class="method-btn" role="tab" onclick="selectMethod('cfop')">
+          <span>CFOP Cepat</span><span class="m-badge">4</span>
+        </button>
+        <button type="button" id="mbtn-kanalm" class="method-btn" role="tab" onclick="selectMethod('kanalm')">
+          <span>Kanal-M</span><span class="m-badge">4</span>
+        </button>
+      </div>
+
+      <!-- Horizontal Swipeable Step Pills -->
       <div id="step-pills" class="step-pills no-scrollbar"></div>
 
       <!-- Sub-Case Tabs -->
@@ -1378,7 +1475,10 @@
       <article class="guide-card">
         <div class="guide-card-body thin-scroll">
           <div class="card-header-row">
-            <span id="card-stage-pill" class="stage-pill">Tahap 1 • Putih &amp; Tengah</span>
+            <div class="card-pills-left">
+              <span id="card-stage-pill" class="stage-pill">Tahap 1 • Putih &amp; Tengah</span>
+              <span id="card-method-stat" class="method-stat-pill">~95 Gerak • Tanpa F/D/y/M</span>
+            </div>
             <span id="card-move-progress" class="move-progress">0/0 Gerak</span>
           </div>
 
@@ -1399,10 +1499,10 @@
             <div id="memorize-row" class="memorize-row"></div>
           </div>
 
-          <!-- Desktop 8-Step Checklist (>= 960px) -->
+          <!-- Desktop Step Checklist (>= 960px) -->
           <div class="desk-checklist">
             <div class="desk-checklist-head">
-              <span>Checklist 8 Langkah</span>
+              <span id="desk-checklist-title">Checklist 8 Langkah</span>
               <span id="desk-progress-label" style="color:#4ade80;">0 / 8 Selesai</span>
             </div>
             <div id="desk-grid" class="desk-grid"></div>
@@ -1422,15 +1522,15 @@
     </section>
   </main>
 
-  <!-- ==================== MODAL: LEGENDA NOTASI ==================== -->
+  <!-- ==================== MODAL: LEGENDA NOTASI DINAMIS ==================== -->
   <div id="legend-modal" class="modal-root" aria-hidden="true">
     <div class="modal-backdrop" onclick="closeModal('legend-modal')"></div>
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div>
-          <h3 class="sheet-title">Legenda Notasi (Tanpa F, D, y, M)</h3>
-          <p class="sheet-sub">Ketuk notasi di bawah untuk mencoba 1 gerakan langsung pada kubus 3D.</p>
+          <h3 id="legend-title" class="sheet-title">Legenda Notasi (Tanpa F, D, y, M)</h3>
+          <p id="legend-sub" class="sheet-sub">Ketuk notasi di bawah untuk mencoba 1 gerakan langsung pada kubus 3D.</p>
         </div>
         <button type="button" class="close-btn" onclick="closeModal('legend-modal')" aria-label="Tutup">×</button>
       </div>
@@ -1448,14 +1548,14 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: DAFTAR 8 LANGKAH ==================== -->
+  <!-- ==================== MODAL: DAFTAR LANGKAH METODE AKTIF ==================== -->
   <div id="steps-modal" class="modal-root" aria-hidden="true">
     <div class="modal-backdrop" onclick="closeModal('steps-modal')"></div>
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div>
-          <h3 class="sheet-title">Daftar 8 Langkah Full Solve</h3>
+          <h3 id="modal-steps-title" class="sheet-title">Daftar Langkah</h3>
           <p id="modal-progress-sub" class="sheet-sub">0 / 8 Langkah Selesai</p>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -1472,7 +1572,7 @@
       'use strict';
 
       // =======================================================================
-      // 1. WCA COLOR SCHEME (FIXED YELLOW TOP U) & ALLOWED MOVE SPECS
+      // 1. WCA COLOR SCHEME (FIXED YELLOW TOP U) & FULL MOVE_SPECS (ALL 3 METHODS)
       // =======================================================================
       const COLORS = {
         U: '#FACC15', // +y: Yellow
@@ -1484,34 +1584,65 @@
         plastic: '#0F172A'
       };
 
-      // Strictly allowed moves: R, L, U, and wide-right r/r' (NO F, D, M, y)
+      // Right-handed discrete cubie rotations matching 3D Canvas renderer identically
       const MOVE_SPECS = {
+        // X-axis moves
         "R":  { axis: 'x', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.x === 1 },
         "R'": { axis: 'x', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.x === 1 },
         "R2": { axis: 'x', rad: -Math.PI,     turns: 2, dir: -1, filter: c => c.x === 1 },
         "L":  { axis: 'x', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.x === -1 },
         "L'": { axis: 'x', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.x === -1 },
         "L2": { axis: 'x', rad:  Math.PI,     turns: 2, dir:  1, filter: c => c.x === -1 },
+        "M":  { axis: 'x', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.x === 0, middle: true },
+        "M'": { axis: 'x', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.x === 0, middle: true },
+        "M2": { axis: 'x', rad: -Math.PI,     turns: 2, dir: -1, filter: c => c.x === 0, middle: true },
+        "r":  { axis: 'x', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.x >= 0, wide: true },
+        "r'": { axis: 'x', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.x >= 0, wide: true },
+        "l":  { axis: 'x', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.x <= 0, wide: true },
+        "l'": { axis: 'x', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.x <= 0, wide: true },
+
+        // Y-axis moves
         "U":  { axis: 'y', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.y === 1 },
         "U'": { axis: 'y', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.y === 1 },
         "U2": { axis: 'y', rad: -Math.PI,     turns: 2, dir: -1, filter: c => c.y === 1 },
-        "r":  { axis: 'x', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.x >= 0, wide: true },
-        "r'": { axis: 'x', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.x >= 0, wide: true }
+        "D":  { axis: 'y', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.y === -1 },
+        "D'": { axis: 'y', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.y === -1 },
+        "D2": { axis: 'y', rad:  Math.PI,     turns: 2, dir:  1, filter: c => c.y === -1 },
+
+        // Z-axis moves
+        "F":  { axis: 'z', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.z === 1 },
+        "F'": { axis: 'z', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.z === 1 },
+        "F2": { axis: 'z', rad: -Math.PI,     turns: 2, dir: -1, filter: c => c.z === 1 },
+        "f":  { axis: 'z', rad: -Math.PI / 2, turns: 1, dir: -1, filter: c => c.z >= 0, wide: true },
+        "f'": { axis: 'z', rad:  Math.PI / 2, turns: 1, dir:  1, filter: c => c.z >= 0, wide: true }
       };
 
-      const NOTATION_ITEMS = [
-        { move: "R",  desc: "Kanan ↑" },
-        { move: "R'", desc: "Kanan ↓" },
-        { move: "R2", desc: "Kanan 180°" },
-        { move: "L",  desc: "Kiri ↓" },
-        { move: "L'", desc: "Kiri ↑" },
-        { move: "L2", desc: "Kiri 180°" },
-        { move: "U",  desc: "Atas ←" },
-        { move: "U'", desc: "Atas →" },
-        { move: "U2", desc: "Atas 180°" },
-        { move: "r",  desc: "2 Kanan ↑ (L4)" },
-        { move: "r'", desc: "2 Kanan ↓ (L4)" }
-      ];
+      const NOTATION_META = {
+        "R":  { desc: "Kanan ↑", kind: "outer" },
+        "R'": { desc: "Kanan ↓", kind: "outer" },
+        "R2": { desc: "Kanan 180°", kind: "outer" },
+        "L":  { desc: "Kiri ↓", kind: "outer" },
+        "L'": { desc: "Kiri ↑", kind: "outer" },
+        "L2": { desc: "Kiri 180°", kind: "outer" },
+        "U":  { desc: "Atas ←", kind: "outer" },
+        "U'": { desc: "Atas →", kind: "outer" },
+        "U2": { desc: "Atas 180°", kind: "outer" },
+        "D":  { desc: "Bawah →", kind: "outer" },
+        "D'": { desc: "Bawah ←", kind: "outer" },
+        "D2": { desc: "Bawah 180°", kind: "outer" },
+        "F":  { desc: "Depan ↻", kind: "outer" },
+        "F'": { desc: "Depan ↺", kind: "outer" },
+        "F2": { desc: "Depan 180°", kind: "outer" },
+        "M":  { desc: "Tengah ↓", kind: "mid" },
+        "M'": { desc: "Tengah ↑", kind: "mid" },
+        "M2": { desc: "Tengah 180°", kind: "mid" },
+        "r":  { desc: "2 Kanan ↑", kind: "wide" },
+        "r'": { desc: "2 Kanan ↓", kind: "wide" },
+        "l":  { desc: "2 Kiri ↓", kind: "wide" },
+        "l'": { desc: "2 Kiri ↑", kind: "wide" },
+        "f":  { desc: "2 Depan ↻", kind: "wide" },
+        "f'": { desc: "2 Depan ↺", kind: "wide" }
+      };
 
       const MOVE_DESC = {
         "R":  "R — Putar layer KANAN ke atas",
@@ -1523,8 +1654,21 @@
         "U":  "U — Putar layer ATAS (Kuning) ke kiri",
         "U'": "U' — Putar layer ATAS (Kuning) ke kanan",
         "U2": "U2 — Putar layer ATAS 180°",
+        "D":  "D — Putar layer BAWAH (Putih) ke kanan",
+        "D'": "D' — Putar layer BAWAH (Putih) ke kiri",
+        "D2": "D2 — Putar layer BAWAH 180°",
+        "F":  "F — Putar layer DEPAN (Hijau) searah jarum jam",
+        "F'": "F' — Putar layer DEPAN (Hijau) berlawanan jarum jam",
+        "F2": "F2 — Putar layer DEPAN 180°",
+        "M":  "M — Putar kolom TENGAH (Kanal-M) ke bawah",
+        "M'": "M' — Putar kolom TENGAH (Kanal-M) ke atas",
+        "M2": "M2 — Putar kolom TENGAH (Kanal-M) 180°",
         "r":  "r — Putar 2 layer KANAN + TENGAH ke atas",
-        "r'": "r' — Putar 2 layer KANAN + TENGAH ke bawah"
+        "r'": "r' — Putar 2 layer KANAN + TENGAH ke bawah",
+        "l":  "l — Putar 2 layer KIRI + TENGAH ke bawah",
+        "l'": "l' — Putar 2 layer KIRI + TENGAH ke atas",
+        "f":  "f — Putar 2 layer DEPAN + TENGAH searah jarum jam",
+        "f'": "f' — Putar 2 layer DEPAN + TENGAH berlawanan jarum jam"
       };
 
       function inverseMove(m) {
@@ -1542,7 +1686,7 @@
       }
 
       // =======================================================================
-      // 2. EXACT SINGLE MATHEMATICAL ENGINE: CubeModel (27 CUBIES)
+      // 2. SINGLE EXACT MATHEMATICAL ENGINE: CubeModel (27 CUBIES, ALL AXES)
       // =======================================================================
       class CubeModel {
         constructor() {
@@ -1582,11 +1726,13 @@
         }
 
         /**
-         * Right-handed 90-degree discrete cubie rotation (matches 3D renderer exactly):
-         * - axis 'x', dir -1 (R / r / L'): (x, y, z) -> (x, z, -y) | F->U->B->D->F
-         * - axis 'x', dir +1 (R' / r' / L): (x, y, z) -> (x, -z, y) | U->F->D->B->U
-         * - axis 'y', dir -1 (U):          (x, y, z) -> (-z, y, x) | F->L->B->R->F
-         * - axis 'y', dir +1 (U'):         (x, y, z) -> (z, y, -x) | F->R->B->L->F
+         * Right-handed 90-degree discrete cubie rotation (matches 3D renderer):
+         * - axis 'x', dir -1: (x,y,z)->(x,z,-y)   | F->U->B->D->F
+         * - axis 'x', dir +1: (x,y,z)->(x,-z,y)   | U->F->D->B->U
+         * - axis 'y', dir -1: (x,y,z)->(-z,y,x)   | F->L->B->R->F
+         * - axis 'y', dir +1: (x,y,z)->(z,y,-x)   | F->R->B->L->F
+         * - axis 'z', dir -1: (x,y,z)->(y,-x,z)   | U->R->D->L->U
+         * - axis 'z', dir +1: (x,y,z)->(-y,x,z)   | U->L->D->R->U
          */
         rotateQuarter(c, axis, dir) {
           const { x, y, z } = c;
@@ -1622,6 +1768,22 @@
               c.stickers.B = old.R;
               c.stickers.L = old.B;
               c.stickers.F = old.L;
+            }
+          } else if (axis === 'z') {
+            if (dir === -1) {
+              c.x = y;
+              c.y = -x;
+              c.stickers.R = old.U;
+              c.stickers.D = old.R;
+              c.stickers.L = old.D;
+              c.stickers.U = old.L;
+            } else {
+              c.x = -y;
+              c.y = x;
+              c.stickers.L = old.U;
+              c.stickers.D = old.L;
+              c.stickers.R = old.D;
+              c.stickers.U = old.R;
             }
           }
         }
@@ -1673,6 +1835,48 @@
           return n;
         }
 
+        areAllCentersHome() {
+          return (
+            this.getSticker(0, 1, 0, 'U') === COLORS.U &&
+            this.getSticker(0, -1, 0, 'D') === COLORS.D &&
+            this.getSticker(0, 0, 1, 'F') === COLORS.F &&
+            this.getSticker(0, 0, -1, 'B') === COLORS.B &&
+            this.getSticker(1, 0, 0, 'R') === COLORS.R &&
+            this.getSticker(-1, 0, 0, 'L') === COLORS.L
+          );
+        }
+
+        isWingSolved(side) {
+          const x = side === 'L' ? -1 : 1;
+          const sideFace = side === 'L' ? 'L' : 'R';
+          const sideCol = side === 'L' ? COLORS.L : COLORS.R;
+          for (let y = -1; y <= 0; y++) {
+            for (let z = -1; z <= 1; z++) {
+              if (this.getSticker(x, y, z, sideFace) !== sideCol) return false;
+              if (y === -1 && this.getSticker(x, y, z, 'D') !== COLORS.D) return false;
+              if (z === 1 && this.getSticker(x, y, z, 'F') !== COLORS.F) return false;
+              if (z === -1 && this.getSticker(x, y, z, 'B') !== COLORS.B) return false;
+            }
+          }
+          return true;
+        }
+
+        areTopCornersSolved() {
+          const corners = [
+            [-1, 1,  1, 'L', COLORS.L, 'F', COLORS.F],
+            [ 1, 1,  1, 'R', COLORS.R, 'F', COLORS.F],
+            [-1, 1, -1, 'L', COLORS.L, 'B', COLORS.B],
+            [ 1, 1, -1, 'R', COLORS.R, 'B', COLORS.B]
+          ];
+          for (let i = 0; i < corners.length; i++) {
+            const [x, y, z, f1, c1, f2, c2] = corners[i];
+            if (this.getSticker(x, y, z, 'U') !== COLORS.U) return false;
+            if (this.getSticker(x, y, z, f1) !== c1) return false;
+            if (this.getSticker(x, y, z, f2) !== c2) return false;
+          }
+          return true;
+        }
+
         isFullySolved() {
           const checks = [
             { f: 'U', fn: c => c.y === 1 },
@@ -1711,29 +1915,44 @@
       }
 
       // =======================================================================
-      // 3. REALISTIC MATHEMATICALLY CHAINED 8-STEP STATES (FROM SOLVED BACKWARD)
+      // 3. HELPER FOR BUILDING CHAINED CASES
       // =======================================================================
       const SOLVED = new CubeModel();
 
-      // --- STEP 8: Edge Terakhir (ONLY Step 8 ends 100% Full Solved!) ---
-      const ALG_8A = ["R","U'","R","U","R","U","R","U'","R'","U'","R2"]; // U-Perm CCW (11)
-      const ALG_8B = ["R2","U","R","U","R'","U'","R'","U'","R'","U","R'"]; // U-Perm CW (11)
-      const ALG_8C = [...ALG_8A, "U", ...ALG_8A, "U'"]; // H-Perm pure R/U (24)
+      function buildCase(cfg) {
+        const targetState = cfg.target.clone();
+        const alg = cfg.alg.slice();
+        const startState = targetState.clone().applySeq(inverseSeq(alg));
+        return {
+          ...cfg,
+          alg,
+          algStr: alg.join(' '),
+          startState,
+          targetState
+        };
+      }
 
-      // --- STEP 7: Corner Atas / Lampu Sorot (J-Perm pendek 10+1) ---
-      const BASE_7 = SOLVED.clone().applySeq(inverseSeq(ALG_8A)); // 4 U-corners solved, 3 U-edges unsolved
-      const ALG_7A = ["R'","U","L'","U2","R","U'","R'","U2","R","L","U'"]; // Headlights Front (11)
-      const ALG_7B = ["L'","U","R'","U2","L","U'","L'","U2","L","R","U'"]; // Headlights Back (11)
-      const S7B_START = BASE_7.clone().applySeq(inverseSeq(ALG_7B)); // Headlights in Back
+      // Shared core algorithms reused across methods
+      const ALG_UA      = ["R","U'","R","U","R","U","R","U'","R'","U'","R2"]; // 11
+      const ALG_UB      = ["R2","U","R","U","R'","U'","R'","U'","R'","U","R'"]; // 11
+      const ALG_H_RU    = [...ALG_UA, "U", ...ALG_UA, "U'"]; // 24
+      const ALG_J_FRONT = ["R'","U","L'","U2","R","U'","R'","U2","R","L","U'"]; // 11 (10+1)
+      const ALG_J_BACK  = ["L'","U","R'","U2","L","U'","L'","U2","L","R","U'"]; // 11 (10+1)
+      const ALG_SUNE    = ["R","U","R'","U","R","U2","R'"]; // 7
+      const ALG_ASUNE   = ["R","U2","R'","U'","R","U'","R'"]; // 7
+      const ALG_OCLL_H  = ["R","U","R'","U","R","U'","R'","U","R","U2","R'"]; // 11
+      const ALG_OCLL_PI = ["R","U2","R2","U'","R2","U'","R2","U2","R"]; // 9
 
-      // --- STEP 6: Eksekusi Pola Ikan (Full Kuning Atas) ---
-      const BASE_6 = BASE_7.clone().applySeq(inverseSeq(ALG_7A)); // Full Yellow U, corners/edges unsolved
-      const ALG_SUNE = ["R","U","R'","U","R","U2","R'"]; // 7 moves
-      const ALG_6B = [...ALG_SUNE, "U2", ...ALG_SUNE];   // 15 moves
-      const FISH_6A = BASE_6.clone().applySeq(inverseSeq(ALG_SUNE)); // Pola Ikan 1x Sune (head at UFL)
-      const FISH_6B = BASE_6.clone().applySeq(inverseSeq(ALG_6B));   // Pola Ikan 2x Sune (head at UFL)
+      // =======================================================================
+      // 4A. METHOD A: PEMULA (METODE IKAN — 8 LANGKAH, PURE R/L/U/r, ZERO F/D/y/M)
+      // =======================================================================
+      const P_BASE_7    = SOLVED.clone().applySeq(inverseSeq(ALG_UA));
+      const P_S7B_START = P_BASE_7.clone().applySeq(inverseSeq(ALG_J_BACK));
+      const P_BASE_6    = P_BASE_7.clone().applySeq(inverseSeq(ALG_J_FRONT));
+      const P_ALG_6B    = [...ALG_SUNE, "U2", ...ALG_SUNE];
+      const P_FISH_6A   = P_BASE_6.clone().applySeq(inverseSeq(ALG_SUNE));
+      const P_FISH_6B   = P_BASE_6.clone().applySeq(inverseSeq(P_ALG_6B));
 
-      // --- STEP 5: Cari Pola Ikan (Programmatically pick exact U^k before inv(SUNE)) ---
       function findSunePreState(fishCandidates, desiredYellowCorners, preferAdjacentRight) {
         const uRots = [[], ["U"], ["U2"], ["U'"]];
         let fallback = null;
@@ -1756,51 +1975,33 @@
         return fallback;
       }
 
-      const CASE_5A_STATES = findSunePreState([FISH_6A, FISH_6B], 0, false); // 0 yellow corners -> Fish
-      const CASE_5B_STATES = findSunePreState([FISH_6B, FISH_6A], 2, true);  // 2 yellow corners (Tank) -> Fish
+      const P_5A_STATES = findSunePreState([P_FISH_6A, P_FISH_6B], 0, false);
+      const P_5B_STATES = findSunePreState([P_FISH_6B, P_FISH_6A], 2, true);
 
-      // --- STEP 4: Cross Kuning di Atas (OLL 28: r U R' U' r' R U R U' R') ---
-      // BASE_4 has EXACTLY 4 yellow U-edges & 0 yellow U-corners; OLL 28 is identity on corners!
-      const ALG_OLL28 = ["r","U","R'","U'","r'","R","U","R","U'","R'"]; // 10 moves
-      const BASE_4 = CASE_5A_STATES.start.clone();
-      const S4C_START = BASE_4.clone().applySeq(inverseSeq(ALG_OLL28));          // L-Kecil (UL & UB), 0 corners
-      const S4B_START = S4C_START.clone().applySeq(inverseSeq(ALG_OLL28));       // Garis Horizontal (UL & UR), 0 corners
-      const S4A_TARGET = S4B_START.clone().applySeq(["U"]);                      // Garis Vertikal (UF & UB), 0 corners
-      const S4A_START = S4A_TARGET.clone().applySeq(inverseSeq(ALG_OLL28));      // Titik Murni (0 edges, 0 corners)
+      const ALG_OLL28   = ["r","U","R'","U'","r'","R","U","R","U'","R'"]; // 10 moves
+      const P_BASE_4    = P_5A_STATES.start.clone();
+      const P_S4C_START = P_BASE_4.clone().applySeq(inverseSeq(ALG_OLL28));
+      const P_S4B_START = P_S4C_START.clone().applySeq(inverseSeq(ALG_OLL28));
+      const P_S4A_TGT   = P_S4B_START.clone().applySeq(["U"]);
+      const P_S4A_START = P_S4A_TGT.clone().applySeq(inverseSeq(ALG_OLL28));
 
-      // --- STEP 3: Layer Tengah / F2L Edge (100% pure R/U & L/U) ---
-      const BASE_3 = S4A_START.clone();
-      const ALG_3A = ["R","U'","R'","U'","R","U'","R'","U","R","U","R'"]; // 11 moves (UR -> FR)
-      const ALG_3B = ["L'","U","L","U","L'","U","L","U'","L'","U'","L"];  // 11 moves (UL -> FL)
+      const P_BASE_3    = P_S4A_START.clone();
+      const P_ALG_3A    = ["R","U'","R'","U'","R","U'","R'","U","R","U","R'"];
+      const P_ALG_3B    = ["L'","U","L","U","L'","U","L","U'","L'","U'","L"];
 
-      // --- STEP 2: Sudut Putih Layer 1 ---
-      const BASE_2 = BASE_3.clone().applySeq(inverseSeq(ALG_3A)).applySeq(inverseSeq(ALG_3B));
-      const ALG_2A = ["R","U","R'"];
-      const ALG_2B = ["L'","U'","L"];
-      const ALG_2C = ["R","U2","R'","U'","R","U","R'"];
-      const ALG_2D = ["U","R","U'","R'"];
+      const P_BASE_2    = P_BASE_3.clone().applySeq(inverseSeq(P_ALG_3A)).applySeq(inverseSeq(P_ALG_3B));
+      const P_ALG_2A    = ["R","U","R'"];
+      const P_ALG_2B    = ["L'","U'","L"];
+      const P_ALG_2C    = ["R","U2","R'","U'","R","U","R'"];
+      const P_ALG_2D    = ["U","R","U'","R'"];
 
-      // --- STEP 1: Daisy & Cross Putih di Bawah ---
-      const BASE_1 = BASE_2.clone().applySeq(inverseSeq(ALG_2A)).applySeq(inverseSeq(ALG_2B));
-      const TARGET_1A = BASE_1.clone().applySeq(["R2"]); // White-Orange at UR forming Daisy
-      const ALG_1A = ["U","R"];
-      const ALG_1B = ["U","R2"];
-      const ALG_1C = ["U","L2"];
+      const P_BASE_1    = P_BASE_2.clone().applySeq(inverseSeq(P_ALG_2A)).applySeq(inverseSeq(P_ALG_2B));
+      const P_TARGET_1A = P_BASE_1.clone().applySeq(["R2"]);
+      const P_ALG_1A    = ["U","R"];
+      const P_ALG_1B    = ["U","R2"];
+      const P_ALG_1C    = ["U","L2"];
 
-      function buildCase(cfg) {
-        const targetState = cfg.target.clone();
-        const alg = cfg.alg.slice();
-        const startState = targetState.clone().applySeq(inverseSeq(alg));
-        return {
-          ...cfg,
-          alg,
-          algStr: alg.join(' '),
-          startState,
-          targetState
-        };
-      }
-
-      const STEPS_DATA = [
+      const PEMULA_STEPS = [
         {
           step: 1, stage: 1, pill: "1. Cross Putih",
           stageLabel: "Tahap 1 • Putih & Tengah",
@@ -1811,19 +2012,19 @@
             buildCase({
               key: "1A", tab: "1A Naik ke Daisy",
               title: "1A — Naikkan Edge Putih ke Daisy Atas (FR → UR)",
-              target: TARGET_1A, alg: ALG_1A,
+              target: P_TARGET_1A, alg: P_ALG_1A,
               desc: "Edge putih-oranye berada di sisi tengah kanan (FR) dengan putih di depan. Geser ruang kosong di atas (U) lalu angkat ke Daisy atas dengan R."
             }),
             buildCase({
               key: "1B", tab: "1B Turun Kanan (DR)",
               title: "1B — Sejajarkan & Turunkan Daisy Kanan ke Cross Bawah",
-              target: BASE_1, alg: ALG_1B,
+              target: P_BASE_1, alg: P_ALG_1B,
               desc: "Kelopak putih-oranye di atas belakang (UB). Putar U agar warna oranye sejajar center kanan, lalu jatuhkan 180° dengan R2 ke Cross Putih bawah."
             }),
             buildCase({
               key: "1C", tab: "1C Turun Kiri (DL)",
               title: "1C — Sejajarkan & Turunkan Daisy Kiri ke Cross Bawah",
-              target: BASE_1, alg: ALG_1C,
+              target: P_BASE_1, alg: P_ALG_1C,
               desc: "Kelopak putih-merah di atas depan (UF). Putar U agar warna merah sejajar center kiri, lalu jatuhkan 180° dengan L2 membentuk Cross Putih bawah."
             })
           ]
@@ -1838,26 +2039,26 @@
             buildCase({
               key: "2A", tab: "2A Putih Kanan",
               title: "2A — Putih Menghadap Kanan di UFR",
-              target: BASE_2, alg: ALG_2A,
+              target: P_BASE_2, alg: P_ALG_2A,
               desc: "Sudut putih-hijau-oranye di pojok atas kanan depan (UFR) dengan stiker putih menghadap KANAN. Masukkan ke bawah memakai rumus tangan kanan R U R'."
             }),
             buildCase({
               key: "2B", tab: "2B Putih Kiri",
               title: "2B — Putih Menghadap Kiri di UFL",
-              target: BASE_2, alg: ALG_2B,
+              target: P_BASE_2, alg: P_ALG_2B,
               desc: "Sudut putih-hijau-merah di pojok atas kiri depan (UFL) dengan stiker putih menghadap KIRI. Masukkan memakai rumus tangan kiri L' U' L."
             }),
             buildCase({
               key: "2C", tab: "2C Putih Atas",
               title: "2C — Putih Menghadap Atas di UFR",
-              target: BASE_2, alg: ALG_2C,
+              target: P_BASE_2, alg: P_ALG_2C,
               memorize: "(R U2 R' U') → (R U R')",
               desc: "Sudut putih di UFR dengan stiker putih menghadap langsung ke ATAS. Rebahkan lalu masukkan dengan R U2 R' U' R U R'."
             }),
             buildCase({
               key: "2D", tab: "2D Putih Depan",
               title: "2D — Putih Menghadap Depan di UFR",
-              target: BASE_2, alg: ALG_2D,
+              target: P_BASE_2, alg: P_ALG_2D,
               desc: "Sudut putih di UFR dengan stiker putih menghadap DEPAN (hijau). Masukkan tanpa menyentuh sisi F memakai U R U' R'."
             })
           ]
@@ -1872,14 +2073,14 @@
             buildCase({
               key: "3A", tab: "3A Slot Kanan (FR)",
               title: "3A — Masukkan Edge dari UR ke Slot Kanan Depan (FR)",
-              target: BASE_3, alg: ALG_3A,
+              target: P_BASE_3, alg: P_ALG_3A,
               memorize: "(R U' R' U') → (R U' R' U) → (R U R')",
               desc: "Edge hijau-oranye di atas kanan (UR) dengan Oranye sejajar center kanan & Hijau di atas. Rumus murni R & U ini langsung memasukkannya ke FR tanpa merusak Layer 1."
             }),
             buildCase({
               key: "3B", tab: "3B Slot Kiri (FL)",
               title: "3B — Masukkan Edge dari UL ke Slot Kiri Depan (FL)",
-              target: BASE_3, alg: ALG_3B,
+              target: P_BASE_3, alg: P_ALG_3B,
               memorize: "(L' U L U) → (L' U L U') → (L' U' L)",
               desc: "Cerminan tangan kiri murni L & U untuk memasukkan edge hijau-merah dari UL ke slot kiri depan (FL) sambil menjaga Layer 1 dan edge lain tetap rapi."
             })
@@ -1895,21 +2096,21 @@
             buildCase({
               key: "4A", tab: "4A Titik Murni",
               title: "4A — Pola Titik Murni (0 Edge Kuning) → Garis Vertikal",
-              target: S4A_TARGET, alg: ALG_OLL28,
+              target: P_S4A_TGT, alg: ALG_OLL28,
               memorize: "(r U R' U') → (r' R) → (U R U' R')",
               desc: "Hanya 1 titik kuning di tengah (0 edge & 0 sudut kuning). Jalankan OLL 28 1× → terbentuk Garis Vertikal (putar U agar Horizontal lalu lanjut 4B)."
             }),
             buildCase({
               key: "4B", tab: "4B Garis Horizontal",
               title: "4B — Pola Garis Horizontal (UL & UR) → L-Kecil Kiri Belakang",
-              target: S4C_START, alg: ALG_OLL28,
+              target: P_S4C_START, alg: ALG_OLL28,
               memorize: "(r U R' U') → (r' R) → (U R U' R')",
               desc: "Garis kuning melintang horizontal murni (UL & UR). Jalankan OLL 28 1× → langsung berubah menjadi L-Kecil Kiri Belakang (siap lanjut 4C)."
             }),
             buildCase({
               key: "4C", tab: "4C L-Kecil → Cross",
               title: "4C — Pola L-Kecil Kiri Belakang (UL & UB) → Cross Kuning (+)",
-              target: BASE_4, alg: ALG_OLL28,
+              target: P_BASE_4, alg: ALG_OLL28,
               memorize: "(r U R' U') → (r' R) → (U R U' R')",
               desc: "Pola L-Kecil murni berada di kiri & belakang (UL & UB). Jalankan OLL 28 1× → Cross Kuning (+) langsung terbentuk bersih!"
             })
@@ -1925,14 +2126,14 @@
             buildCase({
               key: "5A", tab: "5A Cross Murni (0)",
               title: "5A — Dari Cross '+' Murni (0 Sudut Kuning di Atas)",
-              target: CASE_5A_STATES.target, alg: ALG_SUNE,
+              target: P_5A_STATES.target, alg: ALG_SUNE,
               memorize: "(R U R') → U → (R U2 R')",
               desc: "Cross kuning tanpa sudut kuning di atas (0 sudut). Jalankan Sune 1× → langsung muncul Pola Ikan (1 sudut kuning + Cross)!"
             }),
             buildCase({
               key: "5B", tab: "5B Tank (2 Sudut)",
               title: "5B — Dari Pola Tank / Kupu-kupu (2 Sudut Kuning di Atas)",
-              target: CASE_5B_STATES.target, alg: ALG_SUNE,
+              target: P_5B_STATES.target, alg: ALG_SUNE,
               memorize: "(R U R') → U → (R U2 R')",
               desc: "Terdapat 2 sudut kuning di atas (sisi kanan). Jalankan Sune 1× → langsung berubah menjadi Pola Ikan siap dieksekusi di Langkah 6!"
             })
@@ -1948,14 +2149,14 @@
             buildCase({
               key: "6A", tab: "6A Ikan 1× Sune",
               title: "6A — Ikan 1× Sune (Kepala UFL, Kuning Depan di UFR)",
-              target: BASE_6, alg: ALG_SUNE,
+              target: P_BASE_6, alg: ALG_SUNE,
               memorize: "(R U R') → U → (R U2 R')",
               desc: "Arahkan kepala ikan ke pojok kiri depan atas (UFL) dengan stiker kuning kanan depan menghadap DEPAN. Eksekusi Sune 1× → 100% Full Kuning atas!"
             }),
             buildCase({
               key: "6B", tab: "6B Ikan 2× Sune",
               title: "6B — Ikan 2× Sune (Kepala UFL, Kuning Kanan di UFR)",
-              target: BASE_6, alg: ALG_6B,
+              target: P_BASE_6, alg: P_ALG_6B,
               memorize: "[Sune] → U2 (arahkan kepala lagi ke UFL) → [Sune]",
               desc: "Kepala ikan di UFL namun stiker kuning kanan depan menghadap KANAN. Jalankan Sune, putar U2 untuk mengembalikan kepala ke UFL, lalu Sune sekali lagi → Full Kuning!"
             })
@@ -1971,21 +2172,21 @@
             buildCase({
               key: "7A", tab: "7A Depan (Kanan)",
               title: "7A — Lampu Sorot di Depan (Mulai Tangan Kanan, 10+1)",
-              target: BASE_7, alg: ALG_7A,
+              target: P_BASE_7, alg: ALG_J_FRONT,
               memorize: "(R' U L' U2) → (R U' R' U2) → (R L U')",
               desc: "Taruh sepasang sudut kembar (Lampu Sorot) di sisi DEPAN. Jalankan rumus J-Perm tangan kanan 10+1 gerakan ini → keempat sudut atas langsung sejajar!"
             }),
             buildCase({
               key: "7B", tab: "7B Belakang (Kiri)",
               title: "7B — Lampu Sorot di Belakang (Mulai Tangan Kiri, 10+1)",
-              target: BASE_7, alg: ALG_7B,
+              target: P_BASE_7, alg: ALG_J_BACK,
               memorize: "(L' U R' U2) → (L U' L' U2) → (L R U')",
               desc: "Taruh Lampu Sorot di sisi BELAKANG. Jalankan cerminan tangan kiri 10+1 gerakan ini → keempat sudut atas langsung sejajar!"
             }),
             buildCase({
               key: "7C", tab: "7C Diagonal",
               title: "7C — Belum Ada Lampu Sorot (Diagonal → Muncul di Belakang)",
-              target: S7B_START, alg: ALG_7A,
+              target: P_S7B_START, alg: ALG_J_FRONT,
               memorize: "Jalankan 7A 1× → Lampu Sorot muncul di Belakang (lanjut 7B)",
               desc: "Belum ada sepasang warna sudut kembar di sisi mana pun. Jalankan rumus 7A 1× dari mana saja → Lampu Sorot langsung muncul di BELAKANG!"
             })
@@ -2002,21 +2203,21 @@
             buildCase({
               key: "8A", tab: "8A U-Perm CCW",
               title: "8A — U-Perm CCW (3 Edge Berlawanan Jarum Jam, Full di Belakang)",
-              target: SOLVED, alg: ALG_8A,
+              target: SOLVED, alg: ALG_UA,
               memorize: "(R U' R U) → (R U R) → (U' R' U' R2)",
               desc: "Taruh 1 sisi atas yang sudah full 1 warna di BELAKANG (B). Jalankan U-Perm CCW murni R & U ini → Rubik 100% Full Solved!"
             }),
             buildCase({
               key: "8B", tab: "8B U-Perm CW",
               title: "8B — U-Perm CW (3 Edge Searah Jarum Jam, Full di Belakang)",
-              target: SOLVED, alg: ALG_8B,
+              target: SOLVED, alg: ALG_UB,
               memorize: "(R2 U R U) → (R' U' R' U') → (R' U R')",
               desc: "Taruh sisi full 1 warna di BELAKANG (B) untuk siklus 3 edge searah jarum jam. Jalankan rumus murni R & U ini → Rubik 100% Full Solved!"
             }),
             buildCase({
               key: "8C", tab: "8C H-Perm (4 Edge)",
               title: "8C — H-Perm (4 Edge Saling Silang Depan↔Belakang & Kiri↔Kanan)",
-              target: SOLVED, alg: ALG_8C,
+              target: SOLVED, alg: ALG_H_RU,
               memorize: "[8A] → U → [8A] → U'",
               desc: "Belum ada sisi full karena 4 edge tertukar saling silang. Jalankan kombo U-Perm 24 gerakan murni R & U ini → Rubik 100% Full Solved!"
             })
@@ -2024,119 +2225,605 @@
         }
       ];
 
-      const STEP_MAP = {};
-      const CASE_MAP = {};
-      for (let i = 0; i < STEPS_DATA.length; i++) {
-        const s = STEPS_DATA[i];
-        STEP_MAP[s.step] = s;
-        for (let j = 0; j < s.cases.length; j++) {
-          const c = s.cases[j];
-          c.step = s.step;
-          c.stage = s.stage;
-          c.stageLabel = s.stageLabel;
-          c.targetBadge = s.targetBadge;
-          c.isFinal = !!s.isFinal;
-          c.view2D = s.view2D;
-          CASE_MAP[c.key] = c;
+      // =======================================================================
+      // 4B. METHOD B: CFOP CEPAT (4 LANGKAH: CROSS -> F2L -> 2-LOOK OLL -> 2-LOOK PLL)
+      // =======================================================================
+      const ALG_TPERM   = ["R","U","R'","U'","R'","F","R2","U'","R'","U'","R","U","R'","F'"]; // 14
+      const ALG_YPERM   = ["F","R","U'","R'","U'","R","U","R'","F'","R","U","R'","U'","R'","F","R","F'"]; // 17
+      const ALG_HPERM_M = ["M2","U","M2","U2","M2","U","M2"]; // 7
+      const ALG_ZPERM_M = ["M2","U","M2","U","M'","U2","M2","U2","M'","U2"]; // 10
+
+      const C_BASE_4E   = SOLVED.clone().applySeq(inverseSeq(ALG_UA)); // 4 U-corners solved, 3 U-edges unsolved
+      const C_BASE_3    = C_BASE_4E.clone().applySeq(inverseSeq(ALG_TPERM)); // Full Yellow U, F2L solved
+
+      const ALG_OCLL_T  = ["r","U","R'","U'","r'","F","R","F'"]; // 8
+      const ALG_OCLL_U  = ["R2","D","R'","U2","R","D'","R'","U2","R'"]; // 9
+      const ALG_OCLL_L  = ["F'","r","U","R'","U'","r'","F","R"]; // 8
+
+      const ALG_EO_LINE = ["F","R","U","R'","U'","F'"]; // 6
+      const ALG_EO_L    = ["f","R","U","R'","U'","f'"]; // 6
+
+      const C_OCLL_ALGS = [ALG_SUNE, ALG_ASUNE, ALG_OCLL_H, ALG_OCLL_PI, ALG_OCLL_T, ALG_OCLL_U, ALG_OCLL_L];
+      const C_OCLL_POOL = [C_BASE_3, ...C_OCLL_ALGS.map(a => C_BASE_3.clone().applySeq(inverseSeq(a)))];
+
+      function findCleanEOTarget(pool, eoAlg, shapePredicate) {
+        const uRots = [[], ["U"], ["U2"], ["U'"]];
+        let best = null;
+        let bestCorners = 99;
+        for (let i = 0; i < pool.length; i++) {
+          for (let k = 0; k < uRots.length; k++) {
+            const target = pool[i].clone().applySeq(uRots[k]);
+            if (target.countTopYellowEdges() !== 4) continue;
+            const start = target.clone().applySeq(inverseSeq(eoAlg));
+            if (start.countTopYellowEdges() === 2 && shapePredicate(start)) {
+              const cc = start.countTopYellowCorners();
+              if (cc < bestCorners) {
+                bestCorners = cc;
+                best = { start, target };
+                if (cc === 0) return best;
+              }
+            }
+          }
         }
+        return best || { start: C_BASE_3.clone().applySeq(inverseSeq(eoAlg)), target: C_BASE_3.clone() };
       }
 
+      const C_3A_STATES = findCleanEOTarget(
+        C_OCLL_POOL,
+        ALG_EO_LINE,
+        m => m.getSticker(-1, 1, 0, 'U') === COLORS.U && m.getSticker(1, 1, 0, 'U') === COLORS.U
+      );
+      const C_3B_STATES = findCleanEOTarget(
+        C_OCLL_POOL,
+        ALG_EO_L,
+        m => (
+          (m.getSticker(0, 1, 1, 'U') === COLORS.U && m.getSticker(1, 1, 0, 'U') === COLORS.U) ||
+          (m.getSticker(0, 1, 1, 'U') === COLORS.U && m.getSticker(-1, 1, 0, 'U') === COLORS.U) ||
+          (m.getSticker(0, 1, -1, 'U') === COLORS.U && m.getSticker(-1, 1, 0, 'U') === COLORS.U) ||
+          (m.getSticker(0, 1, -1, 'U') === COLORS.U && m.getSticker(1, 1, 0, 'U') === COLORS.U)
+        )
+      );
+
+      // CFOP Step 2: F2L Intuitif (F2L solved, U layer scrambled)
+      const C_BASE_2    = C_3A_STATES.start.clone();
+      const ALG_CFOP_2A = ["U","R","U'","R'"]; // 4
+      const ALG_CFOP_2B = ["R","U","R'"]; // 3
+      const ALG_CFOP_2C = ["R","U2","R'","U'","R","U","R'"]; // 7
+      const ALG_CFOP_2D = ["U'","R","U","R'","U2","R","U'","R'"]; // 8
+
+      // CFOP Step 1: Cross Putih Cepat di Bawah
+      const C_BASE_1    = C_BASE_2.clone().applySeq(inverseSeq(ALG_CFOP_2A)).applySeq(inverseSeq(ALG_CFOP_2B));
+      const ALG_CFOP_1A = ["R'","F","R"]; // 3
+      const ALG_CFOP_1B = ["U","R2"]; // 2
+      const ALG_CFOP_1C = ["D'","R'","D"]; // 3
+
+      const CFOP_STEPS = [
+        {
+          step: 1, stage: 1, pill: "1. Cross Cepat",
+          stageLabel: "CFOP • Langkah 1/4",
+          title: "Cross Putih Cepat di Bawah",
+          targetBadge: "Target: Cross Putih Bawah Cepat — Bagian lain tetap acak realistis",
+          view2D: "front",
+          cases: [
+            buildCase({
+              key: "1A", tab: "1A Edge Terbalik",
+              title: "1A — Edge Terbalik Langsung Masuk (R' F R)",
+              target: C_BASE_1, alg: ALG_CFOP_1A,
+              desc: "Tanpa repot membuat Daisy! Edge putih terbalik di depan-kanan langsung dimasukkan ke Cross bawah dalam 3 gerakan cepat R' F R."
+            }),
+            buildCase({
+              key: "1B", tab: "1B Turun 180°",
+              title: "1B — Sejajarkan & Turunkan Cepat 180° (U R2)",
+              target: C_BASE_1, alg: ALG_CFOP_1B,
+              desc: "Edge putih sudah menghadap atas. Cukup sejajarkan warna sampingnya ke center kanan dengan U lalu jatuhkan 180° memakai R2."
+            }),
+            buildCase({
+              key: "1C", tab: "1C Trik Geser D",
+              title: "1C — Trik Geser Cross Bawah (D' R' D)",
+              target: C_BASE_1, alg: ALG_CFOP_1C,
+              desc: "Geser posisi Cross bawah sesaat memakai D' agar slot kosong pindah ke kanan, masukkan edge dengan R', lalu kembalikan Cross dengan D."
+            })
+          ]
+        },
+        {
+          step: 2, stage: 1, pill: "2. F2L Intuitif",
+          stageLabel: "CFOP • Langkah 2/4",
+          title: "F2L Intuitif (Sudut + Edge Sekaligus)",
+          targetBadge: "Target: Layer 1 & 2 Masuk Barengan — Layer 3 tetap acak realistis",
+          view2D: "front",
+          cases: [
+            buildCase({
+              key: "2A", tab: "2A Pasangan Siap",
+              title: "2A — Pasangan F2L Siap Masuk (4 Gerak: U R U' R')",
+              target: C_BASE_2, alg: ALG_CFOP_2A,
+              desc: "Sudut putih dan edge tengah sudah menempel rapi sebagai 1 blok pasangan di atas. Langsung dorong masuk ke slot kanan depan (FR) dalam 4 gerakan!"
+            }),
+            buildCase({
+              key: "2B", tab: "2B Warna Beda",
+              title: "2B — Warna Atas Beda Langsung Kawin (3 Gerak: R U R')",
+              target: C_BASE_2, alg: ALG_CFOP_2B,
+              desc: "Sudut & edge terpisah di atas dengan warna menghadap atas berbeda. Satu tarikan R U R' langsung menyatukan sekaligus memasukkannya ke slot FR!"
+            }),
+            buildCase({
+              key: "2C", tab: "2C Putih Atas",
+              title: "2C — Sudut Putih Menghadap Atas (7 Gerak)",
+              target: C_BASE_2, alg: ALG_CFOP_2C,
+              memorize: "(R U2 R' U') → (R U R')",
+              desc: "Stiker putih sudut menghadap langsung ke atas. Rebahkan sambil menyatukannya dengan edge pasangannya memakai R U2 R' U' lalu masukkan R U R'."
+            }),
+            buildCase({
+              key: "2D", tab: "2D Warna Sama",
+              title: "2D — Warna Atas Sama (8 Gerak)",
+              target: C_BASE_2, alg: ALG_CFOP_2D,
+              memorize: "(U' R U R') → U2 → (R U' R')",
+              desc: "Stiker atas sudut dan edge berwarna sama. Sembunyikan sudut sebentar dengan U' R U R', dekatkan pasangan lewat U2, lalu masukkan dengan R U' R'."
+            })
+          ]
+        },
+        {
+          step: 3, stage: 2, pill: "3. 2-Look OLL",
+          stageLabel: "CFOP • Langkah 3/4",
+          title: "2-Look OLL (Cross Cepat + 7 Pola Sudut)",
+          targetBadge: "Target: Sisi Atas Full Kuning 1× Rumus — Samping atas tetap acak",
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "3A", tab: "3A Cross Garis",
+              title: "3A — Cross Cepat dari Garis Horizontal (F R U R' U' F')",
+              target: C_3A_STATES.target, alg: ALG_EO_LINE,
+              memorize: "F → (R U R' U') → F'",
+              desc: "Garis horizontal kuning (UL & UR). Hanya butuh 6 gerakan klasik F (R U R' U') F' untuk langsung membentuk Cross Kuning (+)."
+            }),
+            buildCase({
+              key: "3B", tab: "3B Cross L-Kecil",
+              title: "3B — Cross Cepat dari L-Kecil Depan-Kanan (f R U R' U' f')",
+              target: C_3B_STATES.target, alg: ALG_EO_L,
+              memorize: "f → (R U R' U') → f'",
+              desc: "Pola L-Kecil di depan-kanan. Pakai wide-front f (2 layer depan sekaligus) lalu R U R' U' f' — langsung jadi Cross Kuning dalam 6 gerakan!"
+            }),
+            buildCase({
+              key: "3C", tab: "3C Sune",
+              title: "3C — OCLL Sune (1 Sudut Kuning di UFL)",
+              target: C_BASE_3, alg: ALG_SUNE,
+              memorize: "(R U R') → U → (R U2 R')",
+              desc: "Pola Ikan standar (kepala di UFL, kuning depan di UFR). 1× Sune langsung mengubah sisi atas menjadi 100% Full Kuning!"
+            }),
+            buildCase({
+              key: "3D", tab: "3D Anti-Sune",
+              title: "3D — OCLL Anti-Sune (Cerminan Sune, 7 Gerak)",
+              target: C_BASE_3, alg: ALG_ASUNE,
+              memorize: "(R U2 R') → U' → (R U' R')",
+              desc: "Pola Ikan arah kebalikan — tidak perlu 2× Sune lagi! Langsung selesaikan Full Kuning dalam 7 gerakan memakai Anti-Sune."
+            }),
+            buildCase({
+              key: "3E", tab: "3E Pola H",
+              title: "3E — OCLL Pola H (Double Sune, 2 Pasang Lampu)",
+              target: C_BASE_3, alg: ALG_OCLL_H,
+              memorize: "(R U R' U) → (R U' R' U) → (R U2 R')",
+              desc: "0 sudut kuning di atas dengan 2 pasang stiker kuning menghadap depan dan belakang. Langsung Full Kuning dalam 1 rumus murni R & U."
+            }),
+            buildCase({
+              key: "3F", tab: "3F Pola Pi",
+              title: "3F — OCLL Pola Pi (1 Pasang Lampu Kiri, 9 Gerak)",
+              target: C_BASE_3, alg: ALG_OCLL_PI,
+              memorize: "R U2 → (R2 U' R2 U' R2) → U2 R",
+              desc: "0 sudut kuning di atas dengan 1 pasang stiker kuning menghadap kiri dan 2 lainnya saling membelakangi. Cepat & murni R & U!"
+            }),
+            buildCase({
+              key: "3G", tab: "3G Pola T",
+              title: "3G — OCLL Pola T / Chameleon (2 Sudut Kanan, 8 Gerak)",
+              target: C_BASE_3, alg: ALG_OCLL_T,
+              memorize: "(r U R' U') → (r' F R F')",
+              desc: "2 sudut kanan sudah kuning, 2 sudut kiri berlawanan arah (depan & belakang). Rumus super cepat 8 gerakan langsung Full Kuning!"
+            }),
+            buildCase({
+              key: "3H", tab: "3H Pola U",
+              title: "3H — OCLL Pola U / Headlights (2 Sudut Belakang, 9 Gerak)",
+              target: C_BASE_3, alg: ALG_OCLL_U,
+              memorize: "(R2 D R' U2) → (R D' R' U2 R')",
+              desc: "2 sudut belakang kuning, 2 sudut depan menghadap ke kita seperti lampu sorot. Eksekusi 9 gerakan ini langsung Full Kuning!"
+            }),
+            buildCase({
+              key: "3I", tab: "3I Pola L",
+              title: "3I — OCLL Pola L / Bowtie (2 Sudut Diagonal, 8 Gerak)",
+              target: C_BASE_3, alg: ALG_OCLL_L,
+              memorize: "F' → (r U R' U' r' F R)",
+              desc: "2 sudut kuning saling diagonal seperti dasi kupu-kupu. Rumus 8 gerakan ini langsung membuat seluruh sisi atas Full Kuning!"
+            })
+          ]
+        },
+        {
+          step: 4, stage: 2, pill: "4. 2-Look PLL",
+          stageLabel: "CFOP • Finish 100%",
+          title: "2-Look PLL (T/Y-Perm & Edge Cepat M2)",
+          targetBadge: "Target: 100% Full Solved!",
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "4A", tab: "4A T-Perm (Corner)",
+              title: "4A — T-Perm (Lampu Sorot Kiri → 4 Sudut Sejajar)",
+              target: C_BASE_4E, alg: ALG_TPERM, isFinal: false,
+              targetBadge: "Target: 4 Sudut Atas Sejajar — Lanjut Edge (4C–4F)",
+              memorize: "(R U R' U') R' F R2 (U' R' U') (R U R' F')",
+              desc: "Taruh Lampu Sorot di sisi KIRI (L). T-Perm menukar dua sudut kanan dengan sangat mulus di jari hingga keempat sudut atas sejajar."
+            }),
+            buildCase({
+              key: "4B", tab: "4B Y-Perm (Diagonal)",
+              title: "4B — Y-Perm (Tanpa Lampu Sorot → 4 Sudut Sejajar 1×)",
+              target: C_BASE_4E, alg: ALG_YPERM, isFinal: false,
+              targetBadge: "Target: 4 Sudut Atas Sejajar — Lanjut Edge (4C–4F)",
+              memorize: "F (R U' R' U' R U R' F') (R U R' U') (R' F R F')",
+              desc: "Tidak ada Lampu Sorot (sudut tertukar diagonal). Y-Perm langsung membereskan keempat sudut sekaligus dalam 1× eksekusi tanpa perlu 2 kali rumus!"
+            }),
+            buildCase({
+              key: "4C", tab: "4C Ua-Perm (CCW)",
+              title: "4C — Ua-Perm (3 Edge CCW, Full di Belakang → Finish!)",
+              target: SOLVED, alg: ALG_UA, isFinal: true,
+              memorize: "(R U' R U) → (R U R) → (U' R' U' R2)",
+              desc: "Taruh 1 sisi full warna di BELAKANG. Jalankan Ua-Perm murni R & U → Rubik 100% Full Solved!"
+            }),
+            buildCase({
+              key: "4D", tab: "4D Ub-Perm (CW)",
+              title: "4D — Ub-Perm (3 Edge CW, Full di Belakang → Finish!)",
+              target: SOLVED, alg: ALG_UB, isFinal: true,
+              memorize: "(R2 U R U) → (R' U' R' U') → (R' U R')",
+              desc: "Taruh 1 sisi full warna di BELAKANG untuk siklus searah jarum jam → Rubik 100% Full Solved!"
+            }),
+            buildCase({
+              key: "4E", tab: "4E H-Perm (7 Gerak!)",
+              title: "4E — H-Perm Cepat Pakai M2 (Hanya 7 Gerakan → Finish!)",
+              target: SOLVED, alg: ALG_HPERM_M, isFinal: true,
+              memorize: "(M2 U M2) → U2 → (M2 U M2)",
+              desc: "4 edge saling silang depan↔belakang & kiri↔kanan. Jauh lebih singkat dari versi 24 gerak — cukup 7 gerakan M2 & U langsung 100% Full Solved!"
+            }),
+            buildCase({
+              key: "4F", tab: "4F Z-Perm (10 Gerak)",
+              title: "4F — Z-Perm Cepat Pakai M2 (Edge Berdampingan → Finish!)",
+              target: SOLVED, alg: ALG_ZPERM_M, isFinal: true,
+              memorize: "(M2 U M2 U) → (M' U2 M2 U2 M' U2)",
+              desc: "4 edge tertukar berpasangan secara berdampingan (UF↔UR & UL↔UB). Rumus M & U ini menyelesaikannya dalam 10 gerakan hingga 100% Full Solved!"
+            })
+          ]
+        }
+      ];
+
       // =======================================================================
-      // 4. AUTOMATIC STARTUP SELF-CHECK (runSelfCheck)
+      // 4C. METHOD C: METODE KANAL-M (ROUX-IKAN HYBRID, 4 LANGKAH, ZERO F/D/y!)
+      // =======================================================================
+      const ALG_KM_4C   = ["M2","U2","M2"]; // 4 moves (Finish 100%)
+      const ALG_KM_4D   = ["U2","M'","U2","M"]; // 4 moves (3-cycle Finish 100%)
+      const ALG_KM_4B   = ["U","M'","U2","M","U"]; // 5 moves (Insert UL & UR)
+      const ALG_KM_4A   = ["M'","U","M'","U2","M'","U","M'"]; // 7 moves (EO 4-flip, centers preserved)
+
+      const KM_4B_TGT   = SOLVED.clone().applySeq(inverseSeq(ALG_KM_4C));
+      const KM_4A_TGT   = KM_4B_TGT.clone().applySeq(inverseSeq(ALG_KM_4B));
+
+      const KM_BASE_3   = KM_4A_TGT.clone().applySeq(inverseSeq(ALG_KM_4A)); // Left+Right wings & 4 U-corners solved
+      const KM_3B_START = KM_BASE_3.clone().applySeq(inverseSeq(ALG_J_BACK));
+
+      const KM_BASE_2   = KM_BASE_3.clone().applySeq(inverseSeq(ALG_J_FRONT)); // Wings solved, 4 U-corners Yellow on top
+      const KM_BASE_1   = KM_BASE_2.clone().applySeq(inverseSeq(ALG_SUNE));    // Both 1x2x3 Wings solved, M-slice open!
+
+      const ALG_KM_1A   = ["l'","U","l"]; // 3 moves (Front-Left pair using open Kanal-M)
+      const ALG_KM_1B   = ["r","U'","r'"]; // 3 moves (Front-Right pair using open Kanal-M)
+      const ALG_KM_1C   = ["r'","U","r"]; // 3 moves (Back-Right pair using open Kanal-M)
+
+      const KM_LEFT_TGT = KM_BASE_1.clone().applySeq(inverseSeq(ALG_KM_1B)).applySeq(inverseSeq(ALG_KM_1C));
+
+      const KANALM_STEPS = [
+        {
+          step: 1, stage: 1, pill: "1. Dua Sayap",
+          stageLabel: "Kanal-M • Langkah 1/4",
+          title: "Dua Sayap Terbuka (Blok Kiri & Kanan)",
+          targetBadge: "Target: Sayap Kiri & Kanan 1×2×3 Rapi — Kanal-M tetap terbuka!",
+          view2D: "front",
+          cases: [
+            buildCase({
+              key: "1A", tab: "1A Sayap Kiri (l' U l)",
+              title: "1A — Tutup Sayap Kiri Depan Pakai Kanal-M (l' U l)",
+              target: KM_LEFT_TGT, alg: ALG_KM_1A,
+              desc: "Karena kolom tengah (Kanal-M) sengaja dibiarkan terbuka, kamu bisa menyisipkan pasangan kiri-depan (DFL+FL) hanya dalam 3 gerak wide-left l' U l tanpa menyentuh F atau D!"
+            }),
+            buildCase({
+              key: "1B", tab: "1B Kanan Depan (r U' r')",
+              title: "1B — Tutup Sayap Kanan Depan Tanpa Rusak Kiri (r U' r')",
+              target: KM_BASE_1, alg: ALG_KM_1B,
+              desc: "Sayap Kiri 1×2×3 sudah aman terkunci. Pakai wide-right r U' r' (memanfaatkan Kanal-M kosong) untuk langsung menyelipkan pasangan kanan-depan (DFR+FR) dalam 3 gerak!"
+            }),
+            buildCase({
+              key: "1C", tab: "1C Kanan Blkg (r' U r)",
+              title: "1C — Ambil Edge dari Kanal-M ke Kanan Belakang (r' U r)",
+              target: KM_BASE_1, alg: ALG_KM_1C,
+              desc: "Pasangan belakang-kanan (DBR+BR) langsung diambil mulus lewat Kanal-M terbuka memakai r' U r — hanya 3 gerakan tanpa merusak Sayap Kiri maupun pasangan depan!"
+            })
+          ]
+        },
+        {
+          step: 2, stage: 2, pill: "2. Orient Sudut",
+          stageLabel: "Kanal-M • Langkah 2/4",
+          title: "Orientasi 4 Sudut Atas (Abaikan Edge!)",
+          targetBadge: "Target: 4 Sudut Atas Kuning — Edge atas & Kanal-M bebas acak",
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "2A", tab: "2A Sune (1 Sudut)",
+              title: "2A — Orientasi 4 Sudut Pakai Sune (Murni R & U)",
+              target: KM_BASE_2, alg: ALG_SUNE,
+              memorize: "(R U R') → U → (R U2 R')",
+              desc: "Lupakan dulu Cross kuning! Fokus hanya pada 4 pojok atas. Saat 1 pojok kuning di kiri-depan (UFL), jalankan Sune → 4 sudut langsung kuning!"
+            }),
+            buildCase({
+              key: "2B", tab: "2B Anti-Sune",
+              title: "2B — Orientasi 4 Sudut Pakai Anti-Sune (Murni R & U)",
+              target: KM_BASE_2, alg: ALG_ASUNE,
+              memorize: "(R U2 R') → U' → (R U' R')",
+              desc: "Cerminan Sune yang tetap 100% murni R & U. Sekali rumus langsung membuat keempat sudut atas menghadap kuning tanpa peduli posisi edge!"
+            }),
+            buildCase({
+              key: "2C", tab: "2C Pola H",
+              title: "2C — Orientasi 4 Sudut Pola H (2 Pasang Lampu)",
+              target: KM_BASE_2, alg: ALG_OCLL_H,
+              memorize: "(R U R' U) → (R U' R' U) → (R U2 R')",
+              desc: "0 sudut kuning di atas dengan 2 pasang kuning menghadap depan & belakang. Double Sune murni R & U ini langsung merapikan 4 sudut kuning!"
+            }),
+            buildCase({
+              key: "2D", tab: "2D Pola Pi",
+              title: "2D — Orientasi 4 Sudut Pola Pi (1 Pasang Lampu)",
+              target: KM_BASE_2, alg: ALG_OCLL_PI,
+              memorize: "R U2 → (R2 U' R2 U' R2) → U2 R",
+              desc: "0 sudut kuning di atas dengan 1 pasang kuning di sisi kiri. Rumus super cepat 9 gerakan murni R & U langsung membuat 4 sudut menghadap kuning!"
+            })
+          ]
+        },
+        {
+          step: 3, stage: 2, pill: "3. Posisi Sudut",
+          stageLabel: "Kanal-M • Langkah 3/4",
+          title: "Posisi 4 Sudut Atas (J-Perm 10+1 Murni R/L/U)",
+          targetBadge: "Target: 4 Sudut & 2 Sayap Sejajar — Tinggal 6 Edge Kanal-M!",
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "3A", tab: "3A Lampu Depan",
+              title: "3A — Lampu Sorot di Depan (J-Perm Kanan 10+1)",
+              target: KM_BASE_3, alg: ALG_J_FRONT,
+              memorize: "(R' U L' U2) → (R U' R' U2) → (R L U')",
+              desc: "Rumus J-Perm andalan dari Metode Ikan langsung kepakai lagi di sini! Taruh Lampu Sorot di DEPAN → 4 sudut atas langsung sejajar sempurna tanpa sentuh F/D."
+            }),
+            buildCase({
+              key: "3B", tab: "3B Lampu Blkg",
+              title: "3B — Lampu Sorot di Belakang (J-Perm Kiri 10+1)",
+              target: KM_BASE_3, alg: ALG_J_BACK,
+              memorize: "(L' U R' U2) → (L U' L' U2) → (L R U')",
+              desc: "Taruh Lampu Sorot di BELAKANG lalu jalankan versi tangan kiri 10+1 gerakan ini → keempat sudut atas langsung sejajar rapi."
+            }),
+            buildCase({
+              key: "3C", tab: "3C Diagonal",
+              title: "3C — Sudut Diagonal (Jalankan 3A → Muncul di Belakang)",
+              target: KM_3B_START, alg: ALG_J_FRONT,
+              memorize: "Jalankan 3A 1× → Lampu Sorot muncul di Belakang (lanjut 3B)",
+              desc: "Belum ada sepasang sudut kembar di sisi mana pun. Eksekusi 3A 1× dari mana saja → Lampu Sorot langsung muncul di BELAKANG!"
+            })
+          ]
+        },
+        {
+          step: 4, stage: 2, pill: "4. Sapu Kanal-M",
+          stageLabel: "Kanal-M • Finish 100%",
+          title: "Sapu Bersih 6 Edge di Kanal-M (Murni M & U!)",
+          targetBadge: "Target: 100% Full Solved!",
+          view2D: "top",
+          cases: [
+            buildCase({
+              key: "4A", tab: "4A Orientasi 6 Edge",
+              title: "4A — Orientasi 6 Edge / EO (4 Edge Terbalik → Kuning/Putih Atas-Bawah)",
+              target: KM_4A_TGT, alg: ALG_KM_4A, isFinal: false,
+              targetBadge: "Target: Semua 6 Edge Menghadap Kuning/Putih (EO Beres)",
+              memorize: "(M' U M') → U2 → (M' U M')",
+              desc: "Balik 4 edge yang salah hadap memakai irama cepat M' & U (total 4× M' sehingga center tetap rapi). Setelah ini semua edge kuning/putih menghadap atas-bawah!"
+            }),
+            buildCase({
+              key: "4B", tab: "4B Pasang UL & UR",
+              title: "4B — Pasang Edge Kiri (UL) & Kanan (UR) Sekaligus",
+              target: KM_4B_TGT, alg: ALG_KM_4B, isFinal: false,
+              targetBadge: "Target: Kiri & Kanan Full — Tinggal 4 Edge di Kanal-M",
+              memorize: "U → (M' U2 M) → U",
+              desc: "Sisipkan dua edge kiri-kanan (UL & UR) langsung ke rumahnya dalam 5 gerakan M & U. Sekarang seluruh sisi kiri dan kanan 100% solid!"
+            }),
+            buildCase({
+              key: "4C", tab: "4C Finish M2 U2 M2",
+              title: "4C — Tutup 4 Edge Kanal-M (4 Gerak: M2 U2 M2 → Finish!)",
+              target: SOLVED, alg: ALG_KM_4C, isFinal: true,
+              memorize: "M2 → U2 → M2",
+              desc: "Tinggal 4 edge di Kanal-M yang saling tukar depan-belakang atas-bawah. Cukup M2 U2 M2 — Rubik 100% Full Solved!"
+            }),
+            buildCase({
+              key: "4D", tab: "4D Finish 3-Siklus",
+              title: "4D — Tutup 3-Siklus Kanal-M (4 Gerak: U2 M' U2 M → Finish!)",
+              target: SOLVED, alg: ALG_KM_4D, isFinal: true,
+              memorize: "(U2 M') → (U2 M)",
+              desc: "Satu edge di Kanal-M sudah benar dan 3 edge sisanya berputar. Eksekusi U2 M' U2 M → Rubik langsung 100% Full Solved!"
+            })
+          ]
+        }
+      ];
+
+      // =======================================================================
+      // 4D. UNIFIED METHODS REGISTRY (3 METHODS: PEMULA | CFOP | KANAL-M)
+      // =======================================================================
+      const METHODS = {
+        pemula: {
+          id: 'pemula',
+          name: 'Pemula (Metode Ikan)',
+          shortName: 'Pemula (Ikan)',
+          headerTag: 'POV Kuning di Atas • Tanpa F / D / y / M',
+          statPill: '~95 Gerak • Tanpa F/D/y/M',
+          legendTitle: 'Legenda Notasi — Pemula (Tanpa F, D, y, M)',
+          allowedMoves: ["R","R'","R2","L","L'","L2","U","U'","U2","r","r'"],
+          steps: PEMULA_STEPS
+        },
+        cfop: {
+          id: 'cfop',
+          name: 'CFOP Cepat',
+          shortName: 'CFOP Cepat',
+          headerTag: 'Speedcube 4 Langkah • F2L + 2-Look OLL/PLL',
+          statPill: '~55 Gerak • Speedcube',
+          legendTitle: 'Legenda Notasi — CFOP Cepat (Lengkap)',
+          allowedMoves: ["R","R'","R2","L","L'","L2","U","U'","U2","D","D'","F","F'","M","M'","M2","r","r'","f","f'"],
+          steps: CFOP_STEPS
+        },
+        kanalm: {
+          id: 'kanalm',
+          name: 'Metode Kanal-M',
+          shortName: 'Kanal-M',
+          headerTag: 'Zero F/D/y Signature • Murni R, L, U, M, r, l',
+          statPill: '~48 Gerak • Tanpa F/D/y',
+          legendTitle: 'Legenda Notasi — Kanal-M (Tanpa F, D, y)',
+          allowedMoves: ["R","R'","R2","L","L'","L2","U","U'","U2","M","M'","M2","r","r'","l","l'"],
+          steps: KANALM_STEPS
+        }
+      };
+
+      // Build fast lookup maps per method
+      Object.values(METHODS).forEach(m => {
+        m.stepMap = {};
+        m.caseMap = {};
+        m.steps.forEach(s => {
+          m.stepMap[s.step] = s;
+          s.cases.forEach(c => {
+            c.methodId = m.id;
+            c.step = s.step;
+            c.stage = s.stage;
+            c.stageLabel = s.stageLabel;
+            c.targetBadge = c.targetBadge || s.targetBadge;
+            c.isFinal = (typeof c.isFinal === 'boolean') ? c.isFinal : !!s.isFinal;
+            c.view2D = s.view2D;
+            m.caseMap[c.key] = c;
+          });
+        });
+      });
+
+      function getMethod() { return METHODS[currentMethodId]; }
+      function getCurrentCase() { return METHODS[currentMethodId].caseMap[currentCaseKey]; }
+
+      // =======================================================================
+      // 5. COMPREHENSIVE AUTOMATIC STARTUP SELF-CHECK (ALL 3 METHODS)
       // =======================================================================
       function runSelfCheck() {
         try {
           const results = [];
           const check = (label, ok, detail) => results.push({ label, ok, detail });
 
-          // 1) Verify every sub-case 1A..8C: forward, Step -1 undo, and reset (<5 reverse & >=5 scatter)
-          for (let i = 0; i < STEPS_DATA.length; i++) {
-            const s = STEPS_DATA[i];
-            for (let j = 0; j < s.cases.length; j++) {
-              const c = s.cases[j];
-              const sim = c.startState.clone();
-              let stepBackOk = true;
-              for (let k = 0; k < c.alg.length; k++) {
-                const prev = sim.clone();
-                const mv = c.alg[k];
-                sim.applyMove(mv);
-                if (!sim.clone().applyMove(inverseMove(mv)).equals(prev)) {
-                  stepBackOk = false;
+          const PEMULA_ALLOWED = new Set(["R","R'","R2","L","L'","L2","U","U'","U2","r","r'"]);
+          const KANALM_ALLOWED = new Set(["R","R'","R2","L","L'","L2","U","U'","U2","M","M'","M2","r","r'","l","l'"]);
+
+          // 1) Verify every sub-case across ALL 3 methods: forward, Step -1 undo, full rewind, isFinal realism, & forbidden-move audit
+          Object.values(METHODS).forEach(m => {
+            let forbiddenViolations = [];
+            m.steps.forEach(s => {
+              s.cases.forEach(c => {
+                // Forbidden move audit
+                if (m.id === 'pemula') {
+                  c.alg.forEach(mv => { if (!PEMULA_ALLOWED.has(mv)) forbiddenViolations.push(`${c.key}:${mv}`); });
+                } else if (m.id === 'kanalm') {
+                  c.alg.forEach(mv => { if (!KANALM_ALLOWED.has(mv)) forbiddenViolations.push(`${c.key}:${mv}`); });
                 }
-              }
-              const targetOk = sim.equals(c.targetState);
-              const realisticOk = c.isFinal ? c.targetState.isFullySolved() : !c.targetState.isFullySolved();
 
-              // Simulate reverse reset for all executed moves back to startState
-              const revSim = sim.clone();
-              for (let k = c.alg.length - 1; k >= 0; k--) {
-                revSim.applyMove(inverseMove(c.alg[k]));
-              }
-              const resetOk = revSim.equals(c.startState);
-              const resetMode = c.alg.length >= 5 ? 'scatter' : 'reverse';
+                const sim = c.startState.clone();
+                let stepBackOk = true;
+                for (let k = 0; k < c.alg.length; k++) {
+                  const prev = sim.clone();
+                  const mv = c.alg[k];
+                  sim.applyMove(mv);
+                  if (!sim.clone().applyMove(inverseMove(mv)).equals(prev)) {
+                    stepBackOk = false;
+                  }
+                }
+                const targetOk = sim.equals(c.targetState);
+                const realisticOk = c.isFinal ? c.targetState.isFullySolved() : !c.targetState.isFullySolved();
 
+                const revSim = sim.clone();
+                for (let k = c.alg.length - 1; k >= 0; k--) {
+                  revSim.applyMove(inverseMove(c.alg[k]));
+                }
+                const resetOk = revSim.equals(c.startState);
+                const resetMode = c.alg.length >= 5 ? 'scatter' : 'reverse';
+
+                check(
+                  `[${m.id}] ${c.key} (${c.alg.length} gerak, reset=${resetMode})`,
+                  targetOk && stepBackOk && realisticOk && resetOk,
+                  `target=${targetOk}, undo=${stepBackOk}, realistic=${realisticOk}, reset=${resetOk}`
+                );
+              });
+            });
+
+            if (m.id === 'pemula' || m.id === 'kanalm') {
               check(
-                `${c.key} (${c.alg.length} gerak, reset=${resetMode})`,
-                targetOk && stepBackOk && realisticOk && resetOk,
-                `target=${targetOk}, undo=${stepBackOk}, realistic=${realisticOk}, reset=${resetOk}`
+                `[${m.id}] Audit larangan notasi (${m.id === 'pemula' ? '0 F/D/M/y' : '0 F/D/y'})`,
+                forbiddenViolations.length === 0,
+                forbiddenViolations.length === 0 ? 'Bersih' : forbiddenViolations.join(', ')
               );
             }
-          }
+          });
 
-          // 2) Verify Step 4 pure yellow edge patterns & strictly 0 yellow U-corners
-          const c4A = CASE_MAP["4A"], c4B = CASE_MAP["4B"], c4C = CASE_MAP["4C"];
+          // 2) Pemula Step 4, 5, 6 pattern invariants
+          const p4A = METHODS.pemula.caseMap["4A"];
+          const p4B = METHODS.pemula.caseMap["4B"];
+          const p4C = METHODS.pemula.caseMap["4C"];
           check(
-            "4A Titik Murni (0 edge kuning, 0 sudut kuning)",
-            c4A.startState.countTopYellowEdges() === 0 && c4A.startState.countTopYellowCorners() === 0 &&
-            c4A.targetState.countTopYellowEdges() === 2 &&
-            c4A.targetState.getSticker(0, 1, 1, 'U') === COLORS.U &&
-            c4A.targetState.getSticker(0, 1, -1, 'U') === COLORS.U &&
-            c4A.targetState.countTopYellowCorners() === 0,
-            `edges=${c4A.startState.countTopYellowEdges()}→${c4A.targetState.countTopYellowEdges()}, corners=${c4A.startState.countTopYellowCorners()}`
-          );
-          check(
-            "4B Garis Horizontal (UL & UR kuning, 0 sudut kuning)",
-            c4B.startState.countTopYellowEdges() === 2 &&
-            c4B.startState.getSticker(-1, 1, 0, 'U') === COLORS.U &&
-            c4B.startState.getSticker(1, 1, 0, 'U') === COLORS.U &&
-            c4B.startState.countTopYellowCorners() === 0,
-            `edges=${c4B.startState.countTopYellowEdges()}, corners=${c4B.startState.countTopYellowCorners()}`
-          );
-          check(
-            "4C L-Kecil Kiri Belakang (UL & UB) → Cross (+) (0 sudut kuning)",
-            c4C.startState.countTopYellowEdges() === 2 &&
-            c4C.startState.getSticker(-1, 1, 0, 'U') === COLORS.U &&
-            c4C.startState.getSticker(0, 1, -1, 'U') === COLORS.U &&
-            c4C.startState.countTopYellowCorners() === 0 &&
-            c4C.targetState.countTopYellowEdges() === 4 &&
-            c4C.targetState.countTopYellowCorners() === 0,
-            `edges=${c4C.startState.countTopYellowEdges()}→${c4C.targetState.countTopYellowEdges()}, corners=${c4C.targetState.countTopYellowCorners()}`
+            "[pemula] Step 4 pola murni (0 sudut kuning: Titik → Garis → L-Kecil → Cross)",
+            p4A.startState.countTopYellowEdges() === 0 && p4A.startState.countTopYellowCorners() === 0 &&
+            p4B.startState.countTopYellowEdges() === 2 &&
+            p4B.startState.getSticker(-1, 1, 0, 'U') === COLORS.U && p4B.startState.getSticker(1, 1, 0, 'U') === COLORS.U &&
+            p4B.startState.countTopYellowCorners() === 0 &&
+            p4C.startState.countTopYellowEdges() === 2 &&
+            p4C.startState.getSticker(-1, 1, 0, 'U') === COLORS.U && p4C.startState.getSticker(0, 1, -1, 'U') === COLORS.U &&
+            p4C.startState.countTopYellowCorners() === 0 &&
+            p4C.targetState.countTopYellowEdges() === 4 && p4C.targetState.countTopYellowCorners() === 0,
+            "4A/4B/4C pure OK"
           );
 
-          // 3) Verify Step 5: 5A (0 corners) & 5B (2 corners) -> Pola Ikan (1 corner + Cross)
-          const c5A = CASE_MAP["5A"], c5B = CASE_MAP["5B"];
+          const p5A = METHODS.pemula.caseMap["5A"], p5B = METHODS.pemula.caseMap["5B"];
+          const p6A = METHODS.pemula.caseMap["6A"], p6B = METHODS.pemula.caseMap["6B"];
           check(
-            "5A (0 sudut) & 5B (2 sudut) → Pola Ikan (4 edge + 1 sudut)",
-            c5A.startState.countTopYellowEdges() === 4 && c5A.startState.countTopYellowCorners() === 0 &&
-            c5A.targetState.countTopYellowEdges() === 4 && c5A.targetState.countTopYellowCorners() === 1 &&
-            c5B.startState.countTopYellowEdges() === 4 && c5B.startState.countTopYellowCorners() === 2 &&
-            c5B.targetState.countTopYellowEdges() === 4 && c5B.targetState.countTopYellowCorners() === 1,
-            `5A:${c5A.startState.countTopYellowCorners()}→${c5A.targetState.countTopYellowCorners()}, 5B:${c5B.startState.countTopYellowCorners()}→${c5B.targetState.countTopYellowCorners()}`
+            "[pemula] Step 5 (Ikan) & Step 6 (Full Kuning Atas)",
+            p5A.startState.countTopYellowCorners() === 0 && p5A.targetState.countTopYellowCorners() === 1 &&
+            p5B.startState.countTopYellowCorners() === 2 && p5B.targetState.countTopYellowCorners() === 1 &&
+            p6A.targetState.countTopYellowCorners() === 4 && p6A.targetState.countTopYellowEdges() === 4 &&
+            p6B.targetState.countTopYellowCorners() === 4 && p6B.targetState.countTopYellowEdges() === 4,
+            "Step 5 & 6 OK"
           );
 
-          // 4) Verify Step 6: Head at UFL -> 100% Full Yellow top (4 edges + 4 corners)
-          const c6A = CASE_MAP["6A"], c6B = CASE_MAP["6B"];
+          // 3) CFOP invariants: 7 OCLL Full Yellow + 4 U-corners solved on T/Y-Perm + Full Solved on 4C..4F
+          const ocllKeys = ["3C","3D","3E","3F","3G","3H","3I"];
+          const ocllOk = ocllKeys.every(k => {
+            const c = METHODS.cfop.caseMap[k];
+            return c.startState.countTopYellowEdges() === 4 &&
+              c.targetState.countTopYellowEdges() === 4 &&
+              c.targetState.countTopYellowCorners() === 4;
+          });
+          const pllCornersOk = METHODS.cfop.caseMap["4A"].targetState.areTopCornersSolved() &&
+            METHODS.cfop.caseMap["4B"].targetState.areTopCornersSolved();
+          const pllFinalOk = ["4C","4D","4E","4F"].every(k => METHODS.cfop.caseMap[k].targetState.isFullySolved());
           check(
-            "6A & 6B Pola Ikan (UFL) → Full Kuning Atas",
-            c6A.startState.countTopYellowCorners() === 1 && c6A.startState.getSticker(-1, 1, 1, 'U') === COLORS.U &&
-            c6A.targetState.countTopYellowCorners() === 4 && c6A.targetState.countTopYellowEdges() === 4 &&
-            c6B.startState.countTopYellowCorners() === 1 && c6B.startState.getSticker(-1, 1, 1, 'U') === COLORS.U &&
-            c6B.targetState.countTopYellowCorners() === 4 && c6B.targetState.countTopYellowEdges() === 4,
-            "6A & 6B OK"
+            "[cfop] 7 OCLL Full Kuning, T/Y-Perm 4 Corner Sejajar, 4C–4F Full Solved",
+            ocllOk && pllCornersOk && pllFinalOk,
+            `ocll=${ocllOk}, pllCorners=${pllCornersOk}, pllFinal=${pllFinalOk}`
+          );
+
+          // 4) Kanal-M invariants: Left+Right wings solved on KM_BASE_1, 4 U-corners Yellow on KM_BASE_2, 4 U-corners solved on KM_BASE_3, Full Solved on 4C & 4D
+          const kmWingsOk = KM_BASE_1.isWingSolved('L') && KM_BASE_1.isWingSolved('R') && KM_BASE_1.areAllCentersHome() &&
+            KM_LEFT_TGT.isWingSolved('L') && KM_LEFT_TGT.areAllCentersHome();
+          const kmOrientOk = KM_BASE_2.isWingSolved('L') && KM_BASE_2.isWingSolved('R') && KM_BASE_2.countTopYellowCorners() === 4;
+          const kmPermOk = KM_BASE_3.isWingSolved('L') && KM_BASE_3.isWingSolved('R') && KM_BASE_3.areTopCornersSolved();
+          const kmFinalOk = METHODS.kanalm.caseMap["4C"].targetState.isFullySolved() &&
+            METHODS.kanalm.caseMap["4D"].targetState.isFullySolved();
+          check(
+            "[kanalm] 2 Sayap (KM_BASE_1), 4 Sudut Kuning (KM_BASE_2), 4 Sudut Sejajar (KM_BASE_3), 4C–4D Full Solved",
+            kmWingsOk && kmOrientOk && kmPermOk && kmFinalOk,
+            `wings=${kmWingsOk}, orient=${kmOrientOk}, perm=${kmPermOk}, final=${kmFinalOk}`
           );
 
           const passed = results.filter(r => r.ok).length;
-          console.info(`[Rubik 3x3 Self-Check] ${passed}/${results.length} Lulus ${passed === results.length ? '✓' : '✗'}`);
+          console.info(`[Rubik 3x3 — 3 Metode Self-Check] ${passed}/${results.length} Lulus ${passed === results.length ? '✓' : '✗'}`);
           if (passed !== results.length) {
             results.filter(r => !r.ok).forEach(r => console.warn('[Self-Check FAIL]', r.label, r.detail));
           }
@@ -2146,7 +2833,7 @@
       }
 
       // =======================================================================
-      // 5. PURE-JS 3D CANVAS 2D ENGINE (RENDER-ON-DEMAND, 0% IDLE CPU)
+      // 6. PURE-JS 3D CANVAS 2D ENGINE (RENDER-ON-DEMAND, 0% IDLE CPU)
       // =======================================================================
       const canvas = document.getElementById('rubik-canvas');
       const ctx = canvas.getContext('2d', { alpha: true });
@@ -2157,7 +2844,7 @@
       const CAM_DIST = 9.8;
 
       let canvasW = 320;
-      let canvasH = 220;
+      let canvasH = 210;
       let dpr = 1;
       let rafId = null;
       let isCamResetting = false;
@@ -2198,11 +2885,12 @@
         const x = v[0], y = v[1], z = v[2];
         if (axis === 'x') {
           return [x, y * c - z * s, y * s + z * c];
+        } else if (axis === 'y') {
+          return [x * c + z * s, y, -x * s + z * c];
         }
-        return [x * c + z * s, y, -x * s + z * c];
+        return [x * c - y * s, x * s + y * c, z];
       }
 
-      // 3D Euler rotation (X -> Y -> Z) for freely tumbling scattered cubies
       function rotateEuler3D(v, rx, ry, rz) {
         let x = v[0], y = v[1], z = v[2];
         if (rx !== 0) {
@@ -2268,7 +2956,6 @@
         ctx.closePath();
         if (fill) { ctx.fillStyle = fill; ctx.fill(); }
         if (addGloss) {
-          // Subtle glossy diagonal sheen on sticker
           const grad = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[2][0], pts[2][1]);
           grad.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
           grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.04)');
@@ -2280,17 +2967,32 @@
       }
 
       /**
-       * 3D curved rotation arrows floating over the turning slice:
-       * - Single arrow for R/L/U; double parallel arrows for wide-right r/r'
-       * - Amber/orange reversed arrows during Step -1 / Reverse rewind
+       * 3D curved rotation arrows floating over the turning slice (X, Y, Z axes):
+       * - Single arrow for outer/middle layers (R/L/U/D/F/M)
+       * - Double parallel arrows for wide moves (r/r', l/l', f/f')
+       * - Colors: amber (undo/rewind), sky (wide), violet (M-slice), yellow (outer)
        */
+      function getArrowOffsets(move, spec) {
+        const base = move.charAt(0);
+        if (spec.axis === 'x') {
+          if (base === 'r') return [1.05, 0.0];
+          if (base === 'l') return [-1.05, 0.0];
+          if (base === 'M') return [0.0];
+          return [base === 'R' ? 1.05 : -1.05];
+        } else if (spec.axis === 'y') {
+          return [base === 'U' ? 1.05 : -1.05];
+        } else {
+          if (base === 'f') return [1.05, 0.0];
+          return [1.05];
+        }
+      }
+
       function draw3DRotationArrows(arrowInfo, focal, cx, cy) {
         const { move, spec, rad, isUndo } = arrowInfo;
         const isWide = !!spec.wide;
-        const color = isUndo ? '#FB923C' : (isWide ? '#38BDF8' : '#FACC15');
-        const offsets = isWide
-          ? [1.05, 0.0]
-          : (spec.axis === 'x' ? [move.startsWith('R') ? 1.05 : -1.05] : [1.05]);
+        const isMid = !!spec.middle;
+        const color = isUndo ? '#FB923C' : (isWide ? '#38BDF8' : (isMid ? '#A78BFA' : '#FACC15'));
+        const offsets = getArrowOffsets(move, spec);
 
         const radius = 1.98;
         const span = spec.turns === 2 ? Math.PI * 0.8 : Math.PI * 0.56;
@@ -2306,9 +3008,14 @@
           const pts = [];
           for (let i = 0; i <= segments; i++) {
             const a = startA + (span * i) / segments;
-            const wp = spec.axis === 'x'
-              ? [off, Math.sin(a) * radius, Math.cos(a) * radius]
-              : [Math.sin(a) * radius, off, Math.cos(a) * radius];
+            let wp;
+            if (spec.axis === 'x') {
+              wp = [off, Math.sin(a) * radius, Math.cos(a) * radius];
+            } else if (spec.axis === 'y') {
+              wp = [Math.sin(a) * radius, off, Math.cos(a) * radius];
+            } else {
+              wp = [Math.sin(a) * radius, Math.cos(a) * radius, off];
+            }
             pts.push(project(toCamera(wp), focal, cx, cy));
           }
 
@@ -2323,8 +3030,8 @@
           ctx.lineWidth = 3.2;
           ctx.stroke();
 
-          // Arrowhead direction follows true rad sign (including reversed U2/R2/L2)
-          const tipAtEnd = (spec.axis === 'x') ? (rad < 0) : (rad > 0);
+          // True arrowhead direction for x, y, and z axes (including reversed 180° spins)
+          const tipAtEnd = (spec.axis === 'y') ? (rad > 0) : (rad < 0);
           const tip = tipAtEnd ? pts[pts.length - 1] : pts[0];
           const prev = tipAtEnd ? pts[pts.length - 2] : pts[1];
           const ang = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]);
@@ -2348,7 +3055,6 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, canvasW, canvasH);
 
-        // Slightly zoom out dynamically at peak scatter so exploding pieces stay framed cleanly
         const scatterZoomMul = activeScatter ? (1 - 0.14 * activeScatter.progress) : 1;
         const focal = Math.min(canvasW, canvasH) * 1.66 * cam.zoom * scatterZoomMul;
         const cx = canvasW * 0.5;
@@ -2365,7 +3071,6 @@
           const c = cubies[i];
           const moving = (!activeScatter && animFilter) ? animFilter(c) : false;
 
-          // Scatter burst offset & 3D tumble rotation per grid slot "(x,y,z)"
           let sc = null;
           let sp = 0;
           let srx = 0, sry = 0, srz = 0;
@@ -2415,7 +3120,6 @@
             const cy2 = sumY * 0.25;
             const cz2 = sumZ * 0.25;
 
-            // Perspective backface culling
             const dotCam = (-cx2) * camN[0] + (-cy2) * camN[1] + (CAM_DIST - cz2) * camN[2];
             if (dotCam <= 0) continue;
 
@@ -2443,7 +3147,6 @@
           }
         }
 
-        // Painter's Algorithm (farthest depth to nearest)
         quads.sort((a, b) => a.depth - b.depth);
 
         for (let i = 0; i < quads.length; i++) {
@@ -2454,7 +3157,6 @@
           }
         }
 
-        // Never draw layer rotation arrows during scatter/reassemble
         if (activeArrow && !activeScatter) {
           draw3DRotationArrows(activeArrow, focal, cx, cy);
         }
@@ -2480,14 +3182,9 @@
         }
       }
 
-      /**
-       * Anti-race-condition flush:
-       * - If a single move is in progress, commit it synchronously to activeModel.
-       * - If a scatter reset is in progress, snap cleanly to exact startState (step 0).
-       */
       function flushActiveAnim() {
         if (activeScatter) {
-          const c = CASE_MAP[currentCaseKey];
+          const c = getCurrentCase();
           activeScatter = null;
           if (c) {
             activeModel = c.startState.clone();
@@ -2501,13 +3198,8 @@
         }
       }
 
-      // Easing functions for Scatter Explode -> Hang -> Reassemble
-      function easeOutCubic(t) {
-        return 1 - Math.pow(1 - t, 3);
-      }
-      function easeOutQuart(t) {
-        return 1 - Math.pow(1 - t, 4);
-      }
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
 
       function tick(now) {
         rafId = null;
@@ -2540,17 +3232,15 @@
           const totalEnd = hangEnd + sc.reassembleMs;  // 1000ms
 
           if (elapsed < p1End) {
-            // Phase 1: Explode / Hancur Berserakan (~420ms, easeOutCubic)
             const t = Math.max(0, Math.min(1, elapsed / p1End));
             sc.progress = easeOutCubic(t);
             needMore = true;
           } else if (elapsed < hangEnd) {
-            // Midpoint Hang (~100ms at peak scatter) + seamless logical swap to startState
             const ht = (elapsed - p1End) / sc.hangMs;
             sc.progress = 1.0 + 0.04 * Math.sin(ht * Math.PI);
             if (!sc.swapped && ht >= 0.45) {
               sc.swapped = true;
-              const c = CASE_MAP[sc.caseKey];
+              const c = METHODS[sc.methodId].caseMap[sc.caseKey];
               if (c) {
                 activeModel = c.startState.clone();
                 currentMoveIndex = 0;
@@ -2560,10 +3250,9 @@
             }
             needMore = true;
           } else if (elapsed < totalEnd) {
-            // Ensure swap occurred even on low-FPS frames
             if (!sc.swapped) {
               sc.swapped = true;
-              const c = CASE_MAP[sc.caseKey];
+              const c = METHODS[sc.methodId].caseMap[sc.caseKey];
               if (c) {
                 activeModel = c.startState.clone();
                 currentMoveIndex = 0;
@@ -2571,19 +3260,17 @@
                 renderTokens();
               }
             }
-            // Phase 2: Reassemble / Kembali Menyatu (~480ms, smooth easeOutQuart)
             const u = Math.max(0, Math.min(1, (elapsed - hangEnd) / sc.reassembleMs));
             sc.progress = Math.max(0, 1 - easeOutQuart(u));
             needMore = true;
           } else {
-            // Completed cleanly at step 0 with exact startState
-            const c = CASE_MAP[sc.caseKey];
+            const c = METHODS[sc.methodId].caseMap[sc.caseKey];
             activeScatter = null;
             if (c) {
               activeModel = c.startState.clone();
               currentMoveIndex = 0;
             }
-            setMoveStatus('AWAL', `Rubik kembali menyatu ke posisi awal ${sc.caseKey}`, false);
+            setMoveStatus('AWAL', `Rubik kembali menyatu ke posisi awal ${sc.caseKey}`, 'normal');
             renderTokens();
             updateControlButtons();
             updateSolvedChip();
@@ -2625,7 +3312,7 @@
       window.addEventListener('resize', handleResize, { passive: true });
       window.addEventListener('orientationchange', handleResize, { passive: true });
 
-      // Pointer Events (Drag Rotate + 2-Finger Pinch Zoom + Mouse Wheel) ONLY on <canvas>
+      // Pointer Events (Natural Left-Right Drag + Pitch + 2-Finger Pinch Zoom + Mouse Wheel) ONLY on <canvas>
       const activePointers = new Map();
       let pinchStartDist = 0;
       let pinchStartZoom = 1;
@@ -2688,11 +3375,10 @@
       };
 
       // =======================================================================
-      // 6. DYNAMIC 2D DIAGRAMS (AWAL -> HASIL RENDERED FROM EXACT CubeModel)
+      // 7. DYNAMIC 2D DIAGRAMS (AWAL -> HASIL RENDERED FROM EXACT CubeModel)
       // =======================================================================
       function renderSingleMini2D(model, viewType) {
         if (viewType === 'top') {
-          // Stage 2 (Steps 4-8): Top Yellow 3x3 + 4 side strips (B top, F bottom, L left, R right)
           const bStrip = [-1, 0, 1].map(x => `<span class="m2-sh" style="background:${model.getSticker(x, 1, -1, 'B')}"></span>`).join('');
           const fStrip = [-1, 0, 1].map(x => `<span class="m2-sh" style="background:${model.getSticker(x, 1, 1, 'F')}"></span>`).join('');
           let rows = '';
@@ -2712,7 +3398,6 @@
             </div>
           `;
         } else {
-          // Stage 1 (Steps 1-3): Front 3x3 + Top (U) & Right (R) strips (+ Left & Bottom strips for complete clarity)
           const uFront = [-1, 0, 1].map(x => `<span class="m2-sh" style="background:${model.getSticker(x, 1, 1, 'U')}"></span>`).join('');
           const dFront = [-1, 0, 1].map(x => `<span class="m2-sh" style="background:${model.getSticker(x, -1, 1, 'D')}"></span>`).join('');
           let rows = '';
@@ -2752,34 +3437,57 @@
       }
 
       // =======================================================================
-      // 7. APP STATE, SMART ULANGI (SCATTER >= 5 vs REVERSE < 5), UI SYNC
+      // 8. APP STATE, PER-METHOD PROGRESS, DYNAMIC LEGEND & SMART ULANGI
       // =======================================================================
       const SPEED_CYCLE = [0.5, 1, 1.5];
+      let currentMethodId = 'pemula';
       let currentStepNum = 1;
-      let currentCaseKey = "1A";
+      let currentCaseKey = '1A';
       let currentMoveIndex = 0;
       let isPlaying = false;
       let isRewinding = false;
       let animSpeed = 1;
       let animSessionId = 0;
       let playTimeout = null;
-      let activeModel = CASE_MAP["1A"].startState.clone();
-      let completedSteps = new Set();
+      let activeModel = METHODS.pemula.caseMap['1A'].startState.clone();
 
-      const STORAGE_KEY = 'rubik_ikan_8steps_v6';
+      const STORAGE_KEY = 'rubik_3methods_v1';
+      const completedByMethod = {
+        pemula: new Set(),
+        cfop: new Set(),
+        kanalm: new Set()
+      };
+
+      function getCompletedSet() {
+        return completedByMethod[currentMethodId];
+      }
 
       function loadProgress() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const arr = JSON.parse(raw);
-            if (Array.isArray(arr)) completedSteps = new Set(arr.filter(n => n >= 1 && n <= 8));
+            const obj = JSON.parse(raw);
+            if (obj && typeof obj === 'object') {
+              ['pemula', 'cfop', 'kanalm'].forEach(id => {
+                const maxStep = METHODS[id].steps.length;
+                if (Array.isArray(obj[id])) {
+                  completedByMethod[id] = new Set(obj[id].filter(n => n >= 1 && n <= maxStep));
+                }
+              });
+            }
           }
         } catch (_) {}
       }
 
       function saveProgress() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedSteps))); } catch (_) {}
+        try {
+          const payload = {
+            pemula: Array.from(completedByMethod.pemula),
+            cfop: Array.from(completedByMethod.cfop),
+            kanalm: Array.from(completedByMethod.kanalm)
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {}
       }
 
       let toastTimer = null;
@@ -2792,7 +3500,7 @@
       }
 
       window.copyCurrentFormula = function () {
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         if (!c) return;
         try {
           const ta = document.createElement('textarea');
@@ -2840,11 +3548,42 @@
         return currentMoveIndex;
       }
 
+      function renderMethodSwitcher() {
+        ['pemula', 'cfop', 'kanalm'].forEach(id => {
+          const btn = document.getElementById(`mbtn-${id}`);
+          btn.className = 'method-btn' + (id === currentMethodId ? ` active-${id}` : '');
+          btn.setAttribute('aria-selected', id === currentMethodId ? 'true' : 'false');
+        });
+        const m = getMethod();
+        document.getElementById('header-method-tag').textContent = m.headerTag;
+        document.getElementById('btn-steps-modal').textContent = `${m.steps.length} Langkah`;
+        document.getElementById('card-method-stat').textContent = m.statPill;
+        document.getElementById('desk-checklist-title').textContent = `Checklist ${m.steps.length} Langkah (${m.shortName})`;
+        document.getElementById('modal-steps-title').textContent = `Daftar ${m.steps.length} Langkah — ${m.name}`;
+      }
+
+      function renderDynamicLegend() {
+        const m = getMethod();
+        document.getElementById('legend-title').textContent = m.legendTitle;
+        document.getElementById('notation-grid').innerHTML = m.allowedMoves.map(mv => {
+          const meta = NOTATION_META[mv] || { desc: mv, kind: 'outer' };
+          const cls = meta.kind === 'wide' ? 'notation-btn wide' : (meta.kind === 'mid' ? 'notation-btn mid' : 'notation-btn');
+          return `
+            <button type="button" class="${cls}" onclick="testSingleMove('${mv.replace("'", "\\'")}'); closeModal('legend-modal');">
+              <span class="sym">${mv}</span>
+              <span class="lbl">${meta.desc}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
       function renderStepPills(autoScroll) {
+        const m = getMethod();
+        const doneSet = getCompletedSet();
         const wrap = document.getElementById('step-pills');
-        wrap.innerHTML = STEPS_DATA.map(s => {
+        wrap.innerHTML = m.steps.map(s => {
           const active = s.step === currentStepNum;
-          const done = completedSteps.has(s.step);
+          const done = doneSet.has(s.step);
           return `<button type="button" id="pill-step-${s.step}" class="step-pill${done ? ' done' : ''}${active ? ' active' : ''}" onclick="selectStep(${s.step})">${done ? '✓ ' : ''}${s.pill}</button>`;
         }).join('');
 
@@ -2857,14 +3596,14 @@
       }
 
       function renderSubcaseTabs() {
-        const s = STEP_MAP[currentStepNum];
+        const s = getMethod().stepMap[currentStepNum];
         document.getElementById('subcase-tabs').innerHTML = s.cases.map(c => `
           <button type="button" class="subcase-tab${c.key === currentCaseKey ? ' active' : ''}" onclick="selectCase('${c.key}', false)">${c.tab}</button>
         `).join('');
       }
 
       function renderTokens() {
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         const dispIdx = activeScatter ? 0 : currentMoveIndex;
         document.getElementById('card-move-progress').textContent = `${dispIdx}/${c.alg.length} Gerak`;
 
@@ -2882,7 +3621,7 @@
         const activeChip = (!activeScatter && activeAnim && !activeAnim.isTest) ? activeAnim.activeChipIndex : -1;
         const isUndoing = !!(!activeScatter && activeAnim && activeAnim.isUndo);
 
-        document.getElementById('tokens-wrap').innerHTML = c.alg.map((m, idx) => {
+        document.getElementById('tokens-wrap').innerHTML = c.alg.map((mv, idx) => {
           let cls = 'token-chip';
           if (idx === activeChip) {
             cls += isUndoing ? ' undoing' : ' active';
@@ -2891,12 +3630,12 @@
           } else if (idx === dispIdx && !activeAnim && !activeScatter) {
             cls += ' next';
           }
-          return `<button type="button" class="${cls}" onclick="jumpToMove(${idx + 1})" title="Lompat ke selesai gerakan ke-${idx + 1}">${m}</button>`;
+          return `<button type="button" class="${cls}" onclick="jumpToMove(${idx + 1})" title="Lompat ke selesai gerakan ke-${idx + 1}">${mv}</button>`;
         }).join('');
       }
 
       function updateControlButtons() {
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         const effIdx = getEffectiveMoveIndex();
         const isBusyReset = isRewinding || !!activeScatter;
 
@@ -2916,7 +3655,6 @@
           playLbl.textContent = (effIdx >= c.alg.length && !isBusyReset) ? 'Putar Lagi' : 'Animasikan';
         }
 
-        // Smart Ulangi button state & styling
         btnReset.classList.remove('reset-active-rewind', 'reset-active-scatter');
         resetIcon.classList.remove('spin-ccw', 'pulse-scatter');
 
@@ -2938,26 +3676,29 @@
           resetLbl.textContent = 'Ulangi';
         }
 
-        btnBack.disabled = isBusyReset ? false : (effIdx <= 0);
-        if (activeScatter) btnBack.disabled = true; // will still work via stop if clicked, keep clean
+        btnBack.disabled = activeScatter ? true : (isRewinding ? false : (effIdx <= 0));
         btnFwd.disabled = (!isBusyReset && effIdx >= c.alg.length);
       }
 
       function updateDoneButton() {
-        const isDone = completedSteps.has(currentStepNum);
+        const isDone = getCompletedSet().has(currentStepNum);
         document.getElementById('btn-done').className = isDone ? 'done-btn is-done' : 'done-btn';
         document.getElementById('done-check').textContent = isDone ? '✓' : '';
         document.getElementById('done-text').textContent = isDone ? 'Selesai' : 'Tandai Selesai';
       }
 
       function updateProgressUI() {
-        const count = completedSteps.size;
-        document.getElementById('header-progress').textContent = `${count}/8`;
-        document.getElementById('modal-progress-sub').textContent = `${count} / 8 Langkah Selesai`;
-        document.getElementById('desk-progress-label').textContent = `${count} / 8 Selesai`;
+        const m = getMethod();
+        const total = m.steps.length;
+        const doneSet = getCompletedSet();
+        const count = doneSet.size;
 
-        document.getElementById('desk-grid').innerHTML = STEPS_DATA.map(s => {
-          const done = completedSteps.has(s.step);
+        document.getElementById('header-progress').textContent = `${count}/${total}`;
+        document.getElementById('modal-progress-sub').textContent = `${count} / ${total} Langkah Selesai (${m.shortName})`;
+        document.getElementById('desk-progress-label').textContent = `${count} / ${total} Selesai`;
+
+        document.getElementById('desk-grid').innerHTML = m.steps.map(s => {
+          const done = doneSet.has(s.step);
           const active = s.step === currentStepNum;
           return `
             <div class="desk-item${done ? ' done' : ''}${active ? ' active' : ''}">
@@ -2969,13 +3710,15 @@
 
         let html = '';
         let lastStage = 0;
-        for (let i = 0; i < STEPS_DATA.length; i++) {
-          const s = STEPS_DATA[i];
-          if (s.stage !== lastStage) {
+        for (let i = 0; i < m.steps.length; i++) {
+          const s = m.steps[i];
+          if (m.id === 'pemula' && s.stage !== lastStage) {
             lastStage = s.stage;
             html += `<div class="stage-divider${s.stage === 2 ? ' s2' : ''}">${s.stage === 1 ? 'Tahap 1 — Layer Putih & Tengah (Langkah 1–3)' : 'Tahap 2 — Metode Ikan & Finish (Langkah 4–8)'}</div>`;
+          } else if (i === 0 && m.id !== 'pemula') {
+            html += `<div class="stage-divider${m.id === 'kanalm' ? ' km' : ''}">${m.name} • ${m.statPill}</div>`;
           }
-          const done = completedSteps.has(s.step);
+          const done = doneSet.has(s.step);
           const active = s.step === currentStepNum;
           html += `
             <div class="modal-step-row${active ? ' active' : ''}">
@@ -2992,16 +3735,25 @@
       }
 
       function updateActiveCard() {
-        const c = CASE_MAP[currentCaseKey];
-        const s = STEP_MAP[currentStepNum];
+        const m = getMethod();
+        const c = getCurrentCase();
+        const s = m.stepMap[currentStepNum];
 
         const tBadge = document.getElementById('target-status-badge');
-        tBadge.className = 'target-status-badge ' + (c.isFinal ? 'final' : (s.stage === 1 ? 'stage1' : ''));
+        let tbCls = 'target-status-badge';
+        if (c.isFinal) tbCls += ' final';
+        else if (m.id === 'kanalm') tbCls += ' kanalm';
+        else if (s.stage === 1) tbCls += ' stage1';
+        tBadge.className = tbCls;
         document.getElementById('target-status-text').textContent = c.targetBadge;
 
         const sp = document.getElementById('card-stage-pill');
         sp.textContent = s.stageLabel;
-        sp.className = 'stage-pill' + (c.isFinal ? ' final' : (s.stage === 2 ? ' stage2' : ''));
+        let spCls = 'stage-pill';
+        if (c.isFinal) spCls += ' final';
+        else if (m.id === 'kanalm') spCls += ' kanalm';
+        else if (s.stage === 2) spCls += ' stage2';
+        sp.className = spCls;
 
         document.getElementById('card-title').textContent = c.title;
         document.getElementById('card-desc').textContent = c.desc;
@@ -3017,7 +3769,7 @@
         }
 
         document.getElementById('btn-prev').disabled = currentStepNum <= 1;
-        document.getElementById('btn-next').disabled = currentStepNum >= 8;
+        document.getElementById('btn-next').disabled = currentStepNum >= m.steps.length;
 
         renderTokens();
         updateControlButtons();
@@ -3038,7 +3790,6 @@
           if (opts.onAfterCommit) opts.onAfterCommit();
           return;
         }
-        // Reverse visual spin sign for 180-degree moves (R2/L2/U2) during undo/rewind
         const rad = (opts.isUndo && spec.turns === 2) ? -spec.rad : spec.rad;
         const baseMs = opts.durationMs || (spec.turns === 2 ? 440 : 300);
 
@@ -3071,7 +3822,7 @@
 
       function playLoop(sessionId) {
         if (sessionId !== animSessionId || !isPlaying) return;
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         if (currentMoveIndex >= c.alg.length) {
           isPlaying = false;
           setMoveStatus('SELESAI', activeModel.isFullySolved() ? 'Selesai! Rubik 100% FULL SOLVED!' : `Target ${c.key} tercapai!`, 'normal');
@@ -3106,7 +3857,7 @@
               const len = Math.hypot(x, y, z);
               let dx, dy, dz;
               if (len > 0.01) {
-                const burstRadius = 2.05 + Math.random() * 1.45; // 2.05 .. 3.50 units
+                const burstRadius = 2.05 + Math.random() * 1.45;
                 dx = (x / len) * burstRadius + (Math.random() - 0.5) * 1.15;
                 dy = (y / len) * burstRadius + (Math.random() - 0.5) * 1.15;
                 dz = (z / len) * burstRadius + (Math.random() - 0.5) * 1.15;
@@ -3127,7 +3878,7 @@
         return slots;
       }
 
-      function startScatterReset(caseKey) {
+      function startScatterReset(methodId, caseKey) {
         const mySession = ++animSessionId;
         activeAnim = null;
         activeArrow = null;
@@ -3135,6 +3886,7 @@
         isPlaying = false;
 
         activeScatter = {
+          methodId,
           caseKey,
           sessionId: mySession,
           startTime: performance.now(),
@@ -3156,7 +3908,7 @@
       // --- CASE B (1 <= moves < 5): NORMAL REVERSE / FAST-REWIND ANIMATION ---
       function rewindLoop(sessionId) {
         if (sessionId !== animSessionId || !isRewinding) return;
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         if (currentMoveIndex <= 0) {
           isRewinding = false;
           activeModel = c.startState.clone();
@@ -3203,7 +3955,7 @@
       }
 
       function snapToStartInstant() {
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         stopAllAutomation();
         activeScatter = null;
         activeAnim = null;
@@ -3217,54 +3969,57 @@
         renderScene();
       }
 
-      /**
-       * SMART "ULANGI" HANDLER:
-       * - Clicking a SECOND time while Scatter or Reverse is running -> instant snap to startState (step 0)
-       * - Otherwise, flush in-progress move & check movesToReset = currentMoveIndex:
-       *   * movesToReset >= 5 -> SCATTER / EXPLODE-REASSEMBLE animation!
-       *   * 1 <= movesToReset < 5 -> NORMAL REVERSE / FAST-REWIND animation!
-       */
       window.resetCurrentCase = function () {
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         if (!c) return;
 
-        // Instant skip on 2nd click while either Scatter or Reverse is running
         if (activeScatter || isRewinding) {
           snapToStartInstant();
           return;
         }
 
-        // Stop auto-play and commit any in-progress single move cleanly
         stopAllAutomation();
         flushActiveAnim();
 
         const movesToReset = currentMoveIndex;
 
         if (movesToReset >= 5) {
-          startScatterReset(c.key);
+          startScatterReset(currentMethodId, c.key);
         } else if (movesToReset >= 1) {
           isRewinding = true;
           const mySession = ++animSessionId;
           updateControlButtons();
           rewindLoop(mySession);
         } else if (!activeModel.equals(c.startState)) {
-          // Case where user tested single moves from Legend at index 0
           snapToStartInstant();
         } else {
           updateControlButtons();
         }
       };
 
+      window.selectMethod = function (methodId) {
+        if (!METHODS[methodId] || methodId === currentMethodId) return;
+        stopAllAutomation();
+        activeScatter = null;
+        activeAnim = null;
+        activeArrow = null;
+        currentMethodId = methodId;
+        renderMethodSwitcher();
+        renderDynamicLegend();
+        const firstCaseKey = METHODS[methodId].steps[0].cases[0].key;
+        window.selectCase(firstCaseKey, true);
+      };
+
       window.selectStep = function (stepNum) {
-        const s = STEP_MAP[stepNum];
+        const s = getMethod().stepMap[stepNum];
         if (s) window.selectCase(s.cases[0].key, true);
       };
 
       window.prevStep = function () { if (currentStepNum > 1) window.selectStep(currentStepNum - 1); };
-      window.nextStep = function () { if (currentStepNum < 8) window.selectStep(currentStepNum + 1); };
+      window.nextStep = function () { if (currentStepNum < getMethod().steps.length) window.selectStep(currentStepNum + 1); };
 
       window.selectCase = function (caseKey, autoScrollPill) {
-        const c = CASE_MAP[caseKey];
+        const c = getMethod().caseMap[caseKey];
         if (!c) return;
         stopAllAutomation();
         activeScatter = null;
@@ -3278,12 +4033,12 @@
         renderSubcaseTabs();
         updateActiveCard();
         updateProgressUI();
-        setMoveStatus('SIAP', `Posisi awal ${c.key} siap • Tekan Animasikan atau Step`, 'normal');
+        setMoveStatus('SIAP', `Posisi awal ${c.key} (${getMethod().shortName}) siap • Tekan Animasikan atau Step`, 'normal');
         renderScene();
       };
 
       window.togglePlayPause = function () {
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         if (isPlaying) {
           stopAllAutomation();
           flushActiveAnim();
@@ -3292,7 +4047,6 @@
           setMoveStatus('JEDA', `Dijeda pada gerakan ${currentMoveIndex}/${c.alg.length}`, 'normal');
           return;
         }
-        // Safely interrupt scatter or rewind if running
         stopAllAutomation();
         flushActiveAnim();
 
@@ -3309,7 +4063,7 @@
       };
 
       window.stepForward = function () {
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         stopAllAutomation();
         flushActiveAnim();
         if (currentMoveIndex >= c.alg.length) {
@@ -3338,7 +4092,7 @@
       };
 
       window.stepBackward = function () {
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         stopAllAutomation();
         flushActiveAnim();
         if (currentMoveIndex <= 0) {
@@ -3367,7 +4121,7 @@
       };
 
       window.jumpToMove = function (targetIdx) {
-        const c = CASE_MAP[currentCaseKey];
+        const c = getCurrentCase();
         stopAllAutomation();
         activeScatter = null;
         activeAnim = null;
@@ -3395,8 +4149,9 @@
       };
 
       window.toggleStepDone = function (stepNum) {
-        if (completedSteps.has(stepNum)) completedSteps.delete(stepNum);
-        else completedSteps.add(stepNum);
+        const set = getCompletedSet();
+        if (set.has(stepNum)) set.delete(stepNum);
+        else set.add(stepNum);
         saveProgress();
         renderStepPills(false);
         updateProgressUI();
@@ -3404,18 +4159,19 @@
       };
 
       window.toggleCurrentStepDone = function () {
-        const wasDone = completedSteps.has(currentStepNum);
+        const wasDone = getCompletedSet().has(currentStepNum);
         window.toggleStepDone(currentStepNum);
-        showToast(wasDone ? `Langkah ${currentStepNum} dibatalkan.` : `Langkah ${currentStepNum} ditandai selesai!`);
+        showToast(wasDone ? `Langkah ${currentStepNum} (${getMethod().shortName}) dibatalkan.` : `Langkah ${currentStepNum} (${getMethod().shortName}) selesai!`);
       };
 
       window.resetProgress = function () {
-        completedSteps.clear();
+        const m = getMethod();
+        getCompletedSet().clear();
         saveProgress();
         renderStepPills(false);
         updateProgressUI();
         updateDoneButton();
-        showToast('Progres belajar direset ke 0/8.');
+        showToast(`Progres ${m.shortName} direset ke 0/${m.steps.length}.`);
       };
 
       window.testSingleMove = function (move) {
@@ -3435,17 +4191,11 @@
         });
       };
 
-      // Render Interactive Notation Legend Grid
-      document.getElementById('notation-grid').innerHTML = NOTATION_ITEMS.map(n => `
-        <button type="button" class="notation-btn" onclick="testSingleMove('${n.move.replace("'", "\\'")}'); closeModal('legend-modal');">
-          <span class="sym">${n.move}</span>
-          <span class="lbl">${n.desc}</span>
-        </button>
-      `).join('');
-
       // Initialize App cleanly
       runSelfCheck();
       loadProgress();
+      renderMethodSwitcher();
+      renderDynamicLegend();
       window.selectCase('1A', true);
       sizeCanvas();
     })();
